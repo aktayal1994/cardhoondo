@@ -266,7 +266,7 @@ function CarCard({ pick, rank, checks }: { pick: CarPick; rank: number; checks: 
 
       {quote && (
         <blockquote className="mt-4 border-l-2 border-accent-rust/60 pl-4 text-sm text-ink-soft">
-          <p className="italic">&ldquo;{quote.text}&rdquo;</p>
+          <p>{quote.text}</p>
           <footer className="mt-1 text-xs text-ink-faint">
             {quote.sourceType === "ownership" ? "Owner review" : "Expert review"}
           </footer>

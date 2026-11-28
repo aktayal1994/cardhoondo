@@ -638,3 +638,9 @@ Founder-led rework of the questions (decisions: docs/questionnaire_v4_decisions.
 - New route /cars/<slug>/worth-buying (components/WorthBuyingPage.tsx): deterministic short answer from the share of rated areas reviewers are positive about, top loves and complaints with one quote each, who it suits / think twice, price + quote-check link, checked NCAP rating, "right car for you" poster near the top and Find my car at the end, FAQ schema.
 - Exists only for cars on sale with both a pros and a problems page (hasWorthBuying in lib/data/fetchCarTopics.ts); 77 pages live, in the sitemap, linked from each car's review page chips and topic pages.
 - Built because Search Console showed honest owner-verdict searches ("is X a good car", "is X worth the price") reaching us.
+
+## 2026-11-28: reviewers' words never shown verbatim; pros pages become pros and cons
+
+- Founder's decision (copyright): every review remark on the site is shown in our own words. scripts/paraphrase_quotes.ts rewrote all 10,609 distinct evidence quotes with Gemini into lib/quotes/paraphrases.json (10,580 kept); lib/quotes/paraphrase.ts looks them up. Car, topic, worth-buying, comparison, trio, ranked-guide, study, shared-result and results (facet_scores evidence) views use the rewrite and hide any remark without one. Quotation marks and italics removed; copy now says "summarised in our words"; home page sample quotes rewritten by hand.
+- /cars/<slug>/pros is now a pros-and-cons page: title "<Car> Pros and Cons (2026): Owner Verdict", summary grid, pros then cons (each area on one side by its overall verdict, prosAndCons() in components/CarTopicPage.tsx).
+- Cache keys bumped and car-pages tag invalidated. Verified live.

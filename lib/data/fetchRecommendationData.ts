@@ -1,4 +1,5 @@
 import { getSupabaseServerClient } from "../supabaseClient";
+import { paraphraseOf } from "../quotes/paraphrase";
 import type { BrandFacetScoreRow, CatalogVariant, FacetScoreRow } from "../scoring/types";
 
 /**
@@ -91,6 +92,16 @@ async function loadRecommendationData(): Promise<RecommendationData> {
       .range(from, to),
   );
 
+  // Reviewers' words are never shown verbatim: swap each evidence quote for
+  // our own-words rewrite and drop any that has none yet (display only; scores
+  // never read the evidence text).
+  const ownWords = <T extends { quote: string }>(ev: T[] | null | undefined): T[] =>
+    (ev ?? []).flatMap((e) => {
+      const p = paraphraseOf(e.quote);
+      return p ? [{ ...e, quote: p }] : [];
+    });
+  for (const row of facetRows) row.evidence = ownWords(row.evidence);
+
   const facetScoresByCar: Record<string, FacetScoreRow[]> = {};
   for (const row of facetRows) {
     (facetScoresByCar[row.car_id] ??= []).push(row);
@@ -103,6 +114,7 @@ async function loadRecommendationData(): Promise<RecommendationData> {
 
   const brandFacetScoresByBrand: Record<string, BrandFacetScoreRow[]> = {};
   for (const row of (brandRows ?? []) as BrandFacetScoreRow[]) {
+    row.evidence = ownWords(row.evidence as any) as any;
     (brandFacetScoresByBrand[row.brand] ??= []).push(row);
   }
 

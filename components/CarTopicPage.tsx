@@ -23,13 +23,26 @@ const MILEAGE_TAG: Record<string, string> = {
   mileage_vs_claimed_gap: "Claimed vs real",
 };
 
+/**
+ * Split for a pros-and-cons page: each area sits on one side only, by its
+ * overall verdict (praised areas reviewers lean positive or neutral on are
+ * pros; criticised areas they lean negative on are cons). Areas under 3
+ * claims have no verdict and go where their remarks point.
+ */
+export function prosAndCons(t: CarTopics): { pros: TopicFacet[]; cons: TopicFacet[] } {
+  const pros = (t.pros ?? []).filter((f) => (f.score ?? 1) >= 0);
+  const inPros = new Set(pros.map((f) => f.facet));
+  const cons = (t.problems ?? []).filter((f) => (f.score ?? -1) < 0 && !inPros.has(f.facet));
+  return { pros, cons };
+}
+
 export function topicPath(carId: string, kind: TopicKind): string {
   return `/cars/${carIdToSlug(carId)}/${kind}`;
 }
 
 export function topicLinkLabel(kind: TopicKind, model: string, isEv: boolean): string {
   if (kind === "problems") return `${model} problems owners report`;
-  if (kind === "pros") return `What owners like about the ${model}`;
+  if (kind === "pros") return `${model} pros and cons`;
   return `${model} ${isEv ? "real range" : "real mileage"}`;
 }
 
@@ -46,10 +59,10 @@ export default function CarTopicPage({
   const { name, model } = car;
   const slug = carIdToSlug(car.carId);
   const path = topicPath(car.carId, kind);
-  const crumb = kind === "problems" ? "Problems" : kind === "pros" ? "Pros" : isEv ? "Real range" : "Real mileage";
+  const crumb = kind === "problems" ? "Problems" : kind === "pros" ? "Pros and cons" : isEv ? "Real range" : "Real mileage";
   const rivals = comparisons.map((c) => (c.a.carId === car.carId ? c.b : c.a));
 
-  const facets = kind === "mileage" ? [] : (topics[kind] ?? []);
+  const facets = kind === "mileage" ? [] : kind === "pros" ? prosAndCons(topics).pros : (topics[kind] ?? []);
   const mileage = topics.mileage;
   const remarkCount =
     kind === "mileage" ? (mileage?.quoteCount ?? 0) : facets.reduce((s, f) => s + f.matchingClaims, 0);
@@ -58,10 +71,14 @@ export default function CarTopicPage({
     kind === "problems"
       ? `${name} problems: what owners and experts complain about`
       : kind === "pros"
-        ? `${name} pros: the good things owners and experts point out`
+        ? `${name} pros and cons: what owners and experts like and dislike`
         : `${name} ${isEv ? "real range" : "real mileage"}: what owners actually get`;
 
   const top = facets.slice(0, 3).map((f) => facetLabelInline(f.facet));
+  // Pros pages are "pros and cons" pages (people search "X pros and cons", not
+  // "X pros"): the cons are the criticised areas whose overall verdict is not
+  // positive, briefly, with the full list on the problems page.
+  const cons = kind === "pros" ? prosAndCons(topics).cons.slice(0, 5) : [];
   const faqs = buildFaqs(kind, topics, top);
   const siblings = availableTopics(topics).filter((k) => k !== kind);
 
@@ -106,7 +123,42 @@ export default function CarTopicPage({
 
         <p className="mt-6 text-lg leading-relaxed text-ink-soft">{intro(kind, topics, top)}</p>
 
-        {kind !== "mileage" && facets.length > 0 && (
+        {kind === "pros" && (
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-paper-raised px-5 py-4">
+              <p className="font-display font-bold text-positive">Pros</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {facets.slice(0, 6).map((f) => (
+                  <li key={f.facet}>
+                    <a href={`#${f.facet}`} className="text-ink underline-offset-2 hover:underline">
+                      {facetLabel(f.facet)}
+                    </a>{" "}
+                    <span className="text-ink-faint">({f.matchingClaims})</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-border bg-paper-raised px-5 py-4">
+              <p className="font-display font-bold text-negative">Cons</p>
+              {cons.length === 0 ? (
+                <p className="mt-2 text-sm text-ink-soft">Reviewers did not agree on any major weak spot.</p>
+              ) : (
+                <ul className="mt-2 space-y-1 text-sm">
+                  {cons.map((f) => (
+                    <li key={f.facet}>
+                      <a href={`#con-${f.facet}`} className="text-ink underline-offset-2 hover:underline">
+                        {facetLabel(f.facet)}
+                      </a>{" "}
+                      <span className="text-ink-faint">({f.matchingClaims})</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+
+        {kind === "problems" && facets.length > 0 && (
           <nav aria-label="On this page" className="mt-6 rounded-2xl border border-border bg-paper-raised px-5 py-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
               {kind === "problems" ? "Most reported, first" : "Most praised, first"}
@@ -143,8 +195,23 @@ export default function CarTopicPage({
           </p>
         )}
 
+        {kind === "pros" && facets.length > 0 && <h2 className="mt-12 font-display text-3xl font-bold text-ink">Pros</h2>}
         {kind !== "mileage" &&
           facets.map((f) => <FacetSection key={f.facet} f={f} kind={kind} />)}
+
+        {kind === "pros" && cons.length > 0 && (
+          <>
+            <h2 className="mt-14 font-display text-3xl font-bold text-ink">Cons</h2>
+            {cons.map((f) => (
+              <FacetSection key={f.facet} f={{ ...f, quotes: f.quotes.slice(0, 2) }} kind="problems" idPrefix="con-" />
+            ))}
+            <p className="mt-6">
+              <Link href={topicPath(car.carId, "problems")} className="font-semibold text-accent-rust underline underline-offset-2">
+                Every {model} problem owners report
+              </Link>
+            </p>
+          </>
+        )}
 
         {kind === "mileage" &&
           mileage?.groups.map((g) => (
@@ -185,7 +252,7 @@ export default function CarTopicPage({
               )}
               {siblings.map((k) => (
                 <li key={k}>
-                  <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="In owners' and experts' own words" />
+                  <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="What owners and experts report" />
                 </li>
               ))}
               {comparisons.slice(0, 4).map((c) => (
@@ -237,8 +304,8 @@ export default function CarTopicPage({
 
         <p className="mt-12 border-t border-border pt-6 text-xs leading-relaxed text-ink-faint">
           How this page is made: we collect what real owners and expert reviewers say in published video reviews and forum
-          threads, tag each statement by topic and mark it positive or negative. The quotes are their words (translated where the
-          review was in Hindi), linked to the moment in the video. Nothing here is paid for by manufacturers or dealers.
+          threads, tag each statement by topic and mark it positive or negative. Each remark is summarised in our own words (from Hindi
+          where the review was in Hindi) and linked to the moment in the video, so you can hear the original. Nothing here is paid for by manufacturers or dealers.
         </p>
       </article>
 
@@ -250,16 +317,19 @@ export default function CarTopicPage({
 function intro(kind: TopicKind, t: CarTopics, top: string[]): string {
   const { model } = t.car;
   if (kind === "problems") {
-    return `The most common complaints about the ${model} are about its ${joinList(top)}. Below is every area at least two reviewers criticised, in their own words. Owners come first because they have lived with the car. A complaint here does not mean every ${model} has the problem, so check how many reviews raised it and what the overall verdict is.`;
+    return `The most common complaints about the ${model} are about its ${joinList(top)}. Below is every area at least two reviewers criticised, with what they said summarised in our words. Owners come first because they have lived with the car. A complaint here does not mean every ${model} has the problem, so check how many reviews raised it and what the overall verdict is.`;
   }
   if (kind === "pros") {
-    return `Owners and experts are most positive about the ${model}'s ${joinList(top)}. Below is every area at least two reviewers praised, in their own words, with owners first. For the other side, see the problems page.`;
+    const cons = prosAndCons(t).cons.slice(0, 3).map((f) => facetLabelInline(f.facet));
+    return `Owners and experts are most positive about the ${model}'s ${joinList(top)}${cons.length ? `, and most critical of its ${joinList(cons)}` : ""}. Below are the pros, every area at least two reviewers praised, then the main cons, with what they said summarised in our words and owners first.`;
   }
   const m = t.mileage!;
   return `Not the company's claimed figure: these are ${m.quoteCount} reports of what people actually got ${t.isEv ? "on a full charge" : "from the tank"}, from ${m.sourceCount} reviews${m.ownerCount ? `, ${m.ownerCount} of them from owners` : ""}. They are grouped by ${t.isEv ? "version" : "fuel"} and tagged city or highway, so find your version and read across.`;
 }
 
-function FacetSection({ f, kind }: { f: TopicFacet; kind: TopicKind }) {
+function FacetSection({ f, kind, idPrefix = "" }: { f: TopicFacet; kind: TopicKind; idPrefix?: string }) {
+  // Under the "Pros" / "Cons" headings of a pros-and-cons page these are subheadings.
+  const Heading = kind === "pros" || idPrefix ? "h3" : "h2";
   const who = [
     f.ownerClaims ? `${f.ownerClaims} ${f.ownerClaims === 1 ? "owner" : "owners"}` : null,
     f.expertClaims ? `${f.expertClaims} ${f.expertClaims === 1 ? "expert" : "experts"}` : null,
@@ -267,8 +337,8 @@ function FacetSection({ f, kind }: { f: TopicFacet; kind: TopicKind }) {
     .filter(Boolean)
     .join(" and ");
   return (
-    <section id={f.facet} className="mt-12 scroll-mt-24">
-      <h2 className="font-display text-2xl font-bold text-ink">{facetLabel(f.facet)}</h2>
+    <section id={`${idPrefix}${f.facet}`} className="mt-12 scroll-mt-24">
+      <Heading className="font-display text-2xl font-bold text-ink">{facetLabel(f.facet)}</Heading>
       <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-faint">
         <span>
           {who} {kind === "problems" ? "criticised this" : "praised this"}, out of {f.totalClaims}{" "}
@@ -305,7 +375,7 @@ export function Quote({ q, tag, showTone }: { q: TopicQuote; tag?: string; showT
           )}
         </p>
       )}
-      <p className="italic">&ldquo;{q.text}&rdquo;</p>
+      <p>{q.text}</p>
       <footer className="mt-1 text-xs text-ink-faint">
         {meta}
         {q.sourceTitle ? (
@@ -370,9 +440,10 @@ function buildFaqs(kind: TopicKind, t: CarTopics, top: string[]): { q: string; a
         : `Reliability is not among the areas reviewers criticised most for the ${model}. Owner reviews cover only the years people have had the car, so long-term reliability is still worth asking owners about.`,
     });
   } else if (kind === "pros") {
+    const cons = prosAndCons(t).cons.slice(0, 3).map((f) => facetLabelInline(f.facet));
     faqs.push({
-      q: `What are the good things about the ${name}?`,
-      a: `Owners and experts are most positive about the ${model}'s ${joinList(top)}.`,
+      q: `What are the pros and cons of the ${name}?`,
+      a: `Pros: owners and experts are most positive about its ${joinList(top)}.${cons.length ? ` Cons: they are most critical of its ${joinList(cons)}.` : ""}`,
     });
   } else {
     faqs.push({

@@ -169,7 +169,7 @@ export default async function CarPage({ params }: Params) {
           ) : topComplaints.length > 0 ? (
             <>Reviewers are most critical of its {joinList(topComplaints)}.</>
           ) : null}{" "}
-          Here is the full picture, with the actual words reviewers used.
+          Here is the full picture, with what reviewers said summarised in our words.
         </p>
 
         {topicKinds.length > 0 && (
@@ -449,7 +449,7 @@ function FacetBlock({ f }: { f: CarFacetSummary }) {
       </p>
       {f.quote && (
         <blockquote className="mt-3 border-l-2 border-accent-rust/60 pl-4 text-ink-soft">
-          <p className="italic">&ldquo;{f.quote.text}&rdquo;</p>
+          <p>{f.quote.text}</p>
           <footer className="mt-1 text-xs text-ink-faint">
             {f.quote.sourceType === "ownership" ? "Owner review" : "Expert review"}
             {f.quote.sourceTitle ? (

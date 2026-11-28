@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { paraphraseOf } from "../quotes/paraphrase";
 import { getSupabaseServerClient } from "../supabaseClient";
 import { cleanQuote, cleanTitle, fetchCarPageData, fetchFeaturedCarSummaries, mentionsOtherCar } from "./fetchCarPage";
 import type { CarPageData } from "./fetchCarPage";
@@ -73,7 +74,7 @@ const CAR_DATA_TTL_SECONDS = 86400;
 
 export const fetchCarTopics = unstable_cache(
   (carId: string): Promise<CarTopics | null> => loadCarTopics(carId),
-  ["car-topics-v1"],
+  ["car-topics-v2"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -88,7 +89,7 @@ export const fetchTopicAvailability = unstable_cache(
     }
     return out;
   },
-  ["car-topic-availability-v2"],
+  ["car-topic-availability-v3"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -136,9 +137,13 @@ async function loadCarTopics(carId: string): Promise<CarTopics | null> {
     const text = cleanQuote(c.evidence_quote);
     if (text.length < QUOTE_MIN_CHARS || text.length > QUOTE_MAX_CHARS || seen.has(text)) return null;
     if (mentionsOtherCar(text, car.model, allModels)) return null;
+    // Shown only in our own words (lib/quotes/paraphrase.ts), never verbatim.
+    const own = paraphraseOf(c.evidence_quote);
+    if (!own) return null;
+    seen.add(text);
     const isForum = Boolean(c.post_id);
     return {
-      text,
+      text: own,
       sourceType: c.source_type === "ownership" ? "ownership" : "expert",
       sourceTitle: cleanTitle(c.source_title),
       url:

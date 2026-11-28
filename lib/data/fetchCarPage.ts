@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { paraphraseOf } from "../quotes/paraphrase";
 import { getSupabaseServerClient } from "../supabaseClient";
 import { MIN_CLAIMS_TO_PUBLISH, carDisplayName, isPublishable } from "../cars/featured";
 import type { FacetScoreRow } from "../scoring/types";
@@ -154,7 +155,7 @@ export function mentionsOtherCar(text: string, ownModel: string, allModels: stri
  * review data is too thin to publish (see isPublishable). Cached per car. */
 export const fetchCarPageData = unstable_cache(
   (carId: string): Promise<CarPageData | null> => loadCarPageData(carId),
-  ["car-page-data-v3"],
+  ["car-page-data-v4"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -216,7 +217,9 @@ export async function loadCarPageData(carId: string): Promise<CarPageData | null
   const quoteFor = (facet: string, sentiment: "positive" | "negative"): CarQuote | null => {
     const candidates = claims
       .filter((c) => c.facet === facet && c.sentiment === sentiment)
-      .map((c) => ({ c, text: cleanQuote(c.evidence_quote) }))
+      .map((c) => ({ c, text: cleanQuote(c.evidence_quote), own: paraphraseOf(c.evidence_quote) }))
+      // Shown only in our own words (lib/quotes/paraphrase.ts), never verbatim.
+      .filter(({ own }) => own !== null)
       // "spillover" marks a claim about this car pulled from another car's video.
       .filter(({ c }) => !/spillover|branded content|sponsored|paid partnership/i.test(String(c.source_title ?? "")))
       .filter(({ text }) => text.length >= QUOTE_MIN_CHARS && text.length <= QUOTE_MAX_CHARS && !usedQuotes.has(text))
@@ -228,7 +231,7 @@ export async function loadCarPageData(carId: string): Promise<CarPageData | null
     usedQuotes.add(pick.text);
     const isForum = Boolean(pick.c.post_id);
     return {
-      text: pick.text,
+      text: pick.own!,
       sourceType: pick.c.source_type,
       sourceTitle: cleanTitle(pick.c.source_title),
       url:

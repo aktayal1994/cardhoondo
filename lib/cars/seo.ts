@@ -118,10 +118,10 @@ export function topicTitle(
       `${model} Problems (${y})`,
     ],
     pros: [
-      `${name} Pros: What Owners Love | CarDhoondo`,
-      `${name} Pros: What Owners Love`,
-      `${name} Pros and Good Points`,
-      `${model} Pros: What Owners Love`,
+      `${name} Pros and Cons (${y}): Owner Verdict`,
+      `${model} Pros and Cons (${y}): Owner Verdict`,
+      `${model} Pros and Cons (${y})`,
+      `${model} Pros and Cons`,
     ],
     mileage: [
       `${name} ${m} (${y}): City and Highway, by Owners`,
@@ -142,6 +142,7 @@ export function topicDescription(
   sources: number,
   areas: string[],
   isEv: boolean,
+  cons: string[] = [],
 ): string {
   const list = areas.slice(0, 3).join(", ");
   const n = count >= 5 ? `${count} ` : "";
@@ -155,7 +156,13 @@ export function topicDescription(
         ]
       : kind === "pros"
         ? [
-            `What owners and experts like about the ${model}, from ${count} remarks in real reviews${list ? `: ${list}` : ""}, in their own words.`,
+            ...(cons.length
+              ? [
+                  `${model} pros and cons from ${sources} owner and expert reviews. Pros: ${areas.slice(0, 2).join(", ")}. Cons: ${cons.slice(0, 2).join(", ")}.`,
+                  `${model} pros and cons. Pros: ${areas.slice(0, 2).join(", ")}. Cons: ${cons.slice(0, 2).join(", ")}.`,
+                ]
+              : []),
+            `What owners and experts like about the ${model}, from ${count} remarks in real reviews${list ? `: ${list}` : ""}.`,
             `What owners and experts like about the ${model}, from ${count} remarks in real reviews.`,
             `What owners and experts like about the ${model}.`,
           ]

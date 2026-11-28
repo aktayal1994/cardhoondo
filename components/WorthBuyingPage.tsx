@@ -245,7 +245,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
           ))}
           <p className="mt-6">
             <Link href={topicPath(car.carId, "pros")} className="font-semibold text-accent-rust underline underline-offset-2">
-              Everything owners like about the {model}
+              The full {model} pros and cons
             </Link>
           </p>
         </Section>
@@ -313,7 +313,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
             </li>
             {availableTopics(topics).map((k) => (
               <li key={k}>
-                <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="In owners' and experts' own words" />
+                <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="What owners and experts report" />
               </li>
             ))}
             {comparisons.slice(0, 4).map((c) => (

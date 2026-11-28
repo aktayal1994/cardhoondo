@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ownWords } from "../../../lib/quotes/paraphrase";
 import Link from "next/link";
 import GuideLayout from "../../../components/GuideLayout";
 import { pageMetadata } from "../../../lib/seo";
@@ -126,16 +127,16 @@ export default function Page() {
       <h2>The topics people criticise most</h2>
       <p>
         Share of remarks on each topic that are critical, counting only topics with at least {study.thresholds.MIN_FACET} rated
-        remarks. Under each, one owner in their own words.
+        remarks. Under each, what one owner said, in our words.
       </p>
       <div className="not-prose mt-4 space-y-5">
         {study.worstTopics.map((t) => (
           <div key={t.facet}>
             <p className="text-sm font-medium text-ink">{facetLabel(t.facet)}</p>
             <Bar value={t.share} color={OWNER} label={pct(t.share)} title={`${pct(t.share)} of ${fmt(t.rated)} remarks critical`} />
-            {t.quote && (
+            {t.quote && ownWords(t.quote.text) && (
               <blockquote className="mt-2 border-l-2 border-accent-rust/60 pl-3 text-sm text-ink-soft">
-                <span className="italic">&ldquo;{t.quote.text}&rdquo;</span>{" "}
+                <span>{ownWords(t.quote.text)}</span>{" "}
                 <a href={t.quote.url} target="_blank" rel="noopener noreferrer" className="text-xs text-ink-faint underline underline-offset-2">
                   {t.quote.car} owner
                 </a>
@@ -212,7 +213,7 @@ export default function Page() {
       </p>
       <p>
         Looking at one car? Every car we cover has its own <Link href="/cars">owner review page</Link>, with problems, pros and
-        real mileage in owners&rsquo; own words.
+        real mileage owners report.
       </p>
     </GuideLayout>
   );

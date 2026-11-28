@@ -362,8 +362,8 @@ function NoData() {
 function Quote({ quote, car }: { quote: CarQuote; car: string }) {
   return (
     <blockquote className="mt-3 border-l-2 border-accent-rust/60 pl-4 text-ink-soft">
-      <p className="italic">
-        <span className="not-italic font-semibold text-ink">{car}: </span>&ldquo;{quote.text}&rdquo;
+      <p>
+        <span className="font-semibold text-ink">{car}: </span>{quote.text}
       </p>
       <footer className="mt-1 text-xs text-ink-faint">
         {quote.sourceType === "ownership" ? "Owner review" : "Expert review"}

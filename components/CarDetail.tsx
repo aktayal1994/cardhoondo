@@ -164,7 +164,7 @@ function FacetDetail({ item }: { item: ScoreBreakdownItem }) {
                   quote.sentiment === "positive" ? "bg-positive" : quote.sentiment === "negative" ? "bg-negative" : "bg-neutral-verdict"
                 }`}
               />
-              <span className="italic">&ldquo;{quote.quote}&rdquo;</span>
+              <span>{quote.quote}</span>
             </li>
           ))}
         </ul>

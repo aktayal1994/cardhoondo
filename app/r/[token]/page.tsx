@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ownWords } from "../../../lib/quotes/paraphrase";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -399,7 +400,8 @@ function Bar({ f }: { f: SharedFacet }) {
 
 function WhyCard({ car }: { car: SharedCar }) {
   const rows = [...car.reasons_to_like.slice(0, 3), ...car.watch_outs.slice(0, 3)];
-  const quote = car.reasons_to_like.find((f) => f.quote)?.quote;
+  // Shared snapshots may hold remarks saved before 28 Nov 2026: show only our own-words version.
+  const quote = car.reasons_to_like.map((f) => (f.quote ? ownWords(f.quote) : null)).find((q) => q);
   return (
     <article className="rounded-3xl border border-border bg-paper-raised p-5 sm:p-6">
       <div className="flex items-start gap-3">
@@ -425,10 +427,9 @@ function WhyCard({ car }: { car: SharedCar }) {
           ))}
         </div>
         {quote && (
-          <blockquote className="rounded-2xl bg-charcoal-800/50 p-4 font-display text-sm italic leading-relaxed text-ink">
-            <span className="mr-1 font-sans text-2xl not-italic leading-none text-accent-rust">“</span>
+          <blockquote className="rounded-2xl bg-charcoal-800/50 p-4 font-display text-sm leading-relaxed text-ink">
             {quote.length > 180 ? `${quote.slice(0, 177).trimEnd()}…` : quote}
-            <span className="mt-2 block font-sans text-[11px] not-italic text-ink-faint">From a real owner or expert review</span>
+            <span className="mt-2 block font-sans text-[11px] not-italic text-ink-faint">From a real owner or expert review, in our words</span>
           </blockquote>
         )}
       </div>

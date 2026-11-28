@@ -29,7 +29,7 @@ export default async function ComparisonsIndex() {
         <h1 className="mt-6 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">Car comparisons</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
           Stuck between two cars? Each comparison shows where one does better than the other, using what owners and expert
-          reviewers actually said, with their own words. No sponsored picks.
+          reviewers actually said, summarised in our words. No sponsored picks.
         </p>
         </div>
 

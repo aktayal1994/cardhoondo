@@ -611,7 +611,7 @@ const QUOTES = [
     good: true,
     basis: "High confidence, based on 11 independent reviews.",
     quote:
-      "Ride quality is very impressive. It gobbles up the worst bumps in its stride without hesitation; the earlier Seltos was on the stiffer side, this one is really smooth and nice.",
+      "The ride is excellent and soaks up even the worst bumps easily. The older Seltos felt firm, while the new one is far smoother.",
   },
   {
     car: "Tata Sierra",
@@ -620,7 +620,7 @@ const QUOTES = [
     good: false,
     basis: "High confidence, based on 17 independent reviews.",
     quote:
-      "The steering wheel is not screwed on straight at the straight-ahead position... the moment you point it straight it starts pulling to the left. And this is another example of that fit and finish issue that Tata Motors just can't seem to get right.",
+      "The steering wheel sits off-centre when the car goes straight, and the car drifts left once it is lined up. The reviewer sees this as another of Tata's recurring fit and finish lapses.",
   },
 ];
 
@@ -631,8 +631,8 @@ function Evidence() {
         <div>
           <h2 className="rd-h2">Car recommendations backed by real owner and expert reviews</h2>
           <p className="mt-3 leading-relaxed text-ink-soft">
-            Every reason on your result links back to a claim like these: a plain verdict, how sure we are, and the
-            actual words it came from. That includes a car&apos;s flaws. No mystery score.
+            Every reason on your result links back to a claim like these: a plain verdict, how sure we are, and
+            what the reviewer said, in our words, linked to the original. That includes a car&apos;s flaws. No mystery score.
           </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -647,9 +647,9 @@ function Evidence() {
               </p>
               <p className="mt-1 text-sm text-ink-soft">{q.basis}</p>
               <blockquote className="mt-4 border-l-2 border-[var(--rd-denim)] pl-4 text-[15px] leading-relaxed">
-                &ldquo;{q.quote}&rdquo;
+                {q.quote}
               </blockquote>
-              <figcaption className="mt-3 pl-4 text-xs text-ink-faint">An independent expert review in our database</figcaption>
+              <figcaption className="mt-3 pl-4 text-xs text-ink-faint">An independent expert review in our database, summarised in our words</figcaption>
             </figure>
           ))}
         </div>
