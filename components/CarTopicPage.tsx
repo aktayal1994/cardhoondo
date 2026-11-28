@@ -126,16 +126,15 @@ export default function CarTopicPage({
 
         {car.onSale ? (
           <DecideCta
-            question={rivals[0] ? `${model} or ${rivals[0].model}?` : `${model} or another car?`}
-            title={
-              kind === "problems"
-                ? `Not sure the ${model}'s problems matter for you?`
-                : `Weighing the ${model} against another car?`
+            question={`Is the ${model} right for me?`}
+            title={`Find out if the ${model} is the right car for you`}
+            sub={
+              rivals.length > 0
+                ? `${kind === "problems" ? "A complaint only matters if it hits how you drive. " : ""}Answer a few quick questions and we'll check the ${model} against the ${joinList(rivals.slice(0, 2).map((r) => r.model))} for you.`
+                : `${kind === "problems" ? "A complaint only matters if it hits how you drive. " : ""}Add any other car you're considering, answer a few quick questions, and see which one suits you.`
             }
-            sub="Add the cars you're considering, answer 8 quick questions, and see which one suits how you drive."
-            carIds={[car.carId]}
-            button="Compare with another car"
-            rivals={rivals.slice(0, 3).map((r) => ({ carId: r.carId, model: r.model }))}
+            carIds={[car.carId, ...rivals.slice(0, 2).map((r) => r.carId)]}
+            button="Check if it suits me"
           />
         ) : (
           <p className="mt-6 rounded-2xl border border-accent-rust/40 px-5 py-4 text-ink-soft">

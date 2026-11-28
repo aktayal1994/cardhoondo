@@ -132,15 +132,17 @@ export default async function CarPage({ params }: Params) {
 
         {data.onSale && (
           <DecideCta
-            question={comparisons.length > 0 ? `${data.model} or ${(comparisons[0].a.carId === data.carId ? comparisons[0].b : comparisons[0].a).model}?` : `${data.model} or another car?`}
-            title={`Deciding between the ${data.model} and another car?`}
-            sub="Add the cars you're considering, answer 8 quick questions, and see which one suits how you drive."
-            carIds={[data.carId]}
-            button="Compare with another car"
-            rivals={comparisons
-              .map((c) => (c.a.carId === data.carId ? c.b : c.a))
-              .slice(0, 3)
-              .map((r) => ({ carId: r.carId, model: r.model }))}
+            question={`Is the ${data.model} right for me?`}
+            title={`Find out if the ${data.model} is the right car for you`}
+            sub={
+              comparisons.length > 0
+                ? `Answer a few quick questions and we'll check the ${data.model} against the ${joinList(
+                    comparisons.slice(0, 2).map((c) => (c.a.carId === data.carId ? c.b : c.a).model),
+                  )} for you.`
+                : "Add any other car you're considering, answer a few quick questions, and see which one suits you."
+            }
+            carIds={[data.carId, ...comparisons.slice(0, 2).map((c) => (c.a.carId === data.carId ? c.b : c.a).carId)]}
+            button="Check if it suits me"
           />
         )}
 

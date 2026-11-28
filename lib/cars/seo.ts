@@ -96,15 +96,26 @@ function joinTwo(items: string[]): string {
   return xs.length === 2 ? `${xs[0]} and ${xs[1]}` : (xs[0] ?? "");
 }
 
-/** Titles for the owner-topic pages (/cars/<slug>/problems | pros | mileage). */
-export function topicTitle(kind: "problems" | "pros" | "mileage", name: string, model: string, isEv: boolean): string {
+/** Titles for the owner-topic pages (/cars/<slug>/problems | pros | mileage).
+ * Problems pages rank 4-7 but drew only 1-2% clicks (Search Console, 28 Nov
+ * 2026), so the title now carries a count and the year, which searchers scan
+ * for. `count` = critical remarks on the page; left out when it is small. */
+export function topicTitle(
+  kind: "problems" | "pros" | "mileage",
+  name: string,
+  model: string,
+  isEv: boolean,
+  count = 0,
+): string {
   const m = isEv ? "Real Range" : "Real Mileage";
+  const y = year();
+  const n = count >= 5 ? `${count} ` : "";
   const sets = {
     problems: [
-      `${name} Problems: What Owners Report | CarDhoondo`,
-      `${name} Problems: What Owners Report`,
-      `${name} Problems and Complaints`,
-      `${model} Problems: What Owners Report`,
+      `${name} Problems: ${n}Real Complaints (${y})`,
+      `${model} Problems: ${n}Real Complaints (${y})`,
+      `${model} Problems and Complaints (${y})`,
+      `${model} Problems (${y})`,
     ],
     pros: [
       `${name} Pros: What Owners Love | CarDhoondo`,
@@ -113,10 +124,12 @@ export function topicTitle(kind: "problems" | "pros" | "mileage", name: string, 
       `${model} Pros: What Owners Love`,
     ],
     mileage: [
-      `${name} ${m}: What Owners Get | CarDhoondo`,
-      `${name} ${m}: What Owners Get`,
-      `${name} ${m}`,
-      `${model} ${m}: What Owners Get`,
+      `${name} ${m} (${y}): City and Highway, by Owners`,
+      `${name} ${m} (${y}): Owner Reports`,
+      `${name} ${m} (${y})`,
+      `${model} ${m} (${y}): City and Highway, by Owners`,
+      `${model} ${m} (${y}): What Owners Get`,
+      `${model} ${m} (${y})`,
     ],
   } as const;
   return firstFitting([...sets[kind]], MAX_TITLE_CHARS);
@@ -131,12 +144,14 @@ export function topicDescription(
   isEv: boolean,
 ): string {
   const list = areas.slice(0, 3).join(", ");
+  const n = count >= 5 ? `${count} ` : "";
   const cands =
     kind === "problems"
       ? [
-          `Common ${model} problems from ${count} critical remarks in real owner and expert reviews${list ? `: ${list}` : ""}, in their own words.`,
-          `Common ${model} problems from ${count} remarks in owner and expert reviews, in their own words.`,
-          `Common ${model} problems, from real owner and expert reviews.`,
+          `${model} problems and disadvantages owners report${list ? `: ${list}` : ""}. ${count >= 5 ? `${count} real` : "Real"} complaints from ${sources} reviews, no sponsored opinions.`,
+          `${model} problems and disadvantages${list ? `: ${list}` : ""}. ${count >= 5 ? `${count} real` : "Real"} complaints from ${sources} owner and expert reviews.`,
+          `${model} problems and disadvantages: ${n}real complaints from ${sources} owner and expert reviews.`,
+          `${model} problems and disadvantages, from real owner and expert reviews.`,
         ]
       : kind === "pros"
         ? [
@@ -145,6 +160,7 @@ export function topicDescription(
             `What owners and experts like about the ${model}.`,
           ]
         : [
+            `How much ${isEv ? "range" : "mileage"} does the ${model} really give? ${count} owner and expert reports, city and highway, by ${isEv ? "version" : "fuel"}. Not the claimed figure.`,
             `${model} ${isEv ? "real-world range" : "real mileage"} in the city and on the highway, from ${count} remarks in ${sources} owner and expert reviews, by ${isEv ? "version" : "fuel"}.`,
             `${model} ${isEv ? "real-world range" : "real mileage"} from ${count} remarks in ${sources} owner and expert reviews.`,
             `${model} ${isEv ? "real-world range" : "real mileage"} from owner and expert reviews.`,

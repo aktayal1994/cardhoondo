@@ -622,3 +622,13 @@ Founder-led rework of the questions (decisions: docs/questionnaire_v4_decisions.
 ## 25 Nov 2026 — GA event names: one action, one name
 - Split every shared event name so no two actions send the same name: `cta_click {location}` → `find_my_car_click_<where>` (12 names; the second hero button is now `stats_strip`, "compare" section → `old_vs_new`, phone home → `phone_card`/`phone_journey`); `questionnaire_step_complete {step}` → `questionnaire_step1_done`/`step2`/`step3`; `intro_field_start {field}` → `intro_name_started`/`intro_pincode_started`/`intro_phone_started`; `results_shared {method}` → `results_shared_native`/`_copy_link`/`_whatsapp`; `feedback_reaction`/`feedback_comment_added {context}` → `feedback_shortlist_*`/`feedback_evidence_*`; `search_saved {origin}` → `search_saved_from_results`/`_after_signin`; `auth_sheet_open {context}` → `auth_sheet_open_<source>` (new required `source` prop on AuthSheet: save_search, menu, account, reauth, saved_page). Full list: docs/analytics_events.md (Claude/ folder).
 - Verified on cardhoondo.com: `find_my_car_click_phone_card` lands in dataLayer and /g/collect fires.
+
+## 2026-11-28: topic page titles + "is it right for you" poster
+
+- Problems titles now "<Car> Problems: N Real Complaints (2026)", descriptions say "problems and disadvantages" (GSC: problems pages rank 4-7 but CTR 1-2
+## 2026-11-28: topic page titles + "is it right for you" poster
+
+- Problems titles now "<Car> Problems: N Real Complaints (2026)", descriptions say "problems and disadvantages" (GSC: problems pages rank 4-7 but CTR 1-2 percent).
+- Mileage titles keep the full brand name and the year.
+- Poster on car review and topic pages now reads "Find out if the <model> is the right car for you" and pre-picks the car plus its two closest rivals on /decide.
+- Verified live on cardhoondo.com.

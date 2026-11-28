@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const count = KIND === "mileage" ? t.mileage!.quoteCount : facets.reduce((s, f) => s + f.matchingClaims, 0);
   const sources = KIND === "mileage" ? t.mileage!.sourceCount : t.car.sourceCount;
   return pageMetadata({
-    title: topicTitle(KIND, name, model, t.isEv),
+    title: topicTitle(KIND, name, model, t.isEv, count),
     description: topicDescription(KIND, model, count, sources, facets.map((f) => facetLabelInline(f.facet)), t.isEv),
     path: topicPath(t.car.carId, KIND),
     type: "article",
