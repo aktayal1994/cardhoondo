@@ -8,7 +8,7 @@ import { GuideFooter, GuideNav } from "../../../components/GuideLayout";
 import { fetchCarPageData, fetchFeaturedCarSummaries } from "../../../lib/data/fetchCarPage";
 import { fetchPublishedComparisons, fetchPublishedTrios } from "../../../lib/data/fetchComparisons";
 import { guideRanksForCar } from "../../../lib/guides/guidePicks";
-import { availableTopics, fetchCarTopics, type CarTopics } from "../../../lib/data/fetchCarTopics";
+import { availableTopics, fetchCarTopics, hasWorthBuying, type CarTopics } from "../../../lib/data/fetchCarTopics";
 import { topicLinkLabel, topicPath } from "../../../components/CarTopicPage";
 import type { CarFacetSummary, CarPageData, FeaturedCarSummary } from "../../../lib/data/fetchCarPage";
 import { SITE_URL, carIdToSlug, slugToCarId } from "../../../lib/cars/featured";
@@ -174,6 +174,14 @@ export default async function CarPage({ params }: Params) {
 
         {topicKinds.length > 0 && (
           <nav aria-label={`More on the ${data.model}`} className="mt-6 flex flex-wrap gap-2">
+            {topics && hasWorthBuying(topics) && (
+              <Link
+                href={`/cars/${carIdToSlug(data.carId)}/worth-buying`}
+                className="rounded-full border border-border bg-paper-raised px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
+              >
+                Is the {data.model} worth buying?
+              </Link>
+            )}
             {topicKinds.map((k) => (
               <Link
                 key={k}

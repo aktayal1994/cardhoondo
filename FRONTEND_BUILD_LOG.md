@@ -632,3 +632,9 @@ Founder-led rework of the questions (decisions: docs/questionnaire_v4_decisions.
 - Mileage titles keep the full brand name and the year.
 - Poster on car review and topic pages now reads "Find out if the <model> is the right car for you" and pre-picks the car plus its two closest rivals on /decide.
 - Verified live on cardhoondo.com.
+
+## 2026-11-28: "Is the X worth buying?" pages
+
+- New route /cars/<slug>/worth-buying (components/WorthBuyingPage.tsx): deterministic short answer from the share of rated areas reviewers are positive about, top loves and complaints with one quote each, who it suits / think twice, price + quote-check link, checked NCAP rating, "right car for you" poster near the top and Find my car at the end, FAQ schema.
+- Exists only for cars on sale with both a pros and a problems page (hasWorthBuying in lib/data/fetchCarTopics.ts); 77 pages live, in the sitemap, linked from each car's review page chips and topic pages.
+- Built because Search Console showed honest owner-verdict searches ("is X a good car", "is X worth the price") reaching us.

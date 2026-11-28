@@ -6,7 +6,7 @@ import { GuideFooter, GuideNav } from "./GuideLayout";
 import { SITE_URL, carIdToSlug } from "../lib/cars/featured";
 import { formatLongDate, joinList } from "../lib/cars/format";
 import { facetLabel, facetLabelInline } from "../lib/cars/labels";
-import { availableTopics } from "../lib/data/fetchCarTopics";
+import { availableTopics, hasWorthBuying } from "../lib/data/fetchCarTopics";
 import type { CarTopics, TopicFacet, TopicKind, TopicQuote } from "../lib/data/fetchCarTopics";
 import type { PublishedComparison } from "../lib/data/fetchComparisons";
 import { verdictPhrase, verdictTone } from "../lib/verdict";
@@ -178,6 +178,11 @@ export default function CarTopicPage({
               <li>
                 <CardLink href={`/cars/${slug}`} title={`${name} full review`} sub="Every rated area, with prices and engines" />
               </li>
+              {hasWorthBuying(topics) && (
+                <li>
+                  <CardLink href={`/cars/${slug}/worth-buying`} title={`Is the ${model} worth buying?`} sub="Short answer, who it suits and who should skip it" />
+                </li>
+              )}
               {siblings.map((k) => (
                 <li key={k}>
                   <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="In owners' and experts' own words" />
@@ -284,7 +289,7 @@ function FacetSection({ f, kind }: { f: TopicFacet; kind: TopicKind }) {
   );
 }
 
-function Quote({ q, tag, showTone }: { q: TopicQuote; tag?: string; showTone?: boolean }) {
+export function Quote({ q, tag, showTone }: { q: TopicQuote; tag?: string; showTone?: boolean }) {
   const meta = [q.sourceType === "ownership" ? "Owner" : "Expert review", q.version, q.context].filter(Boolean).join(" · ");
   return (
     <blockquote className="mt-4 border-l-2 border-accent-rust/60 pl-4 text-ink-soft">
@@ -320,7 +325,7 @@ function Quote({ q, tag, showTone }: { q: TopicQuote; tag?: string; showTone?: b
   );
 }
 
-function Verdict({ score }: { score: number }) {
+export function Verdict({ score }: { score: number }) {
   const tone = verdictTone(score);
   const cls =
     tone === "positive"
@@ -331,7 +336,7 @@ function Verdict({ score }: { score: number }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{verdictPhrase(score)}</span>;
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-12">
       <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
@@ -340,7 +345,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function CardLink({ href, title, sub }: { href: string; title: string; sub: string }) {
+export function CardLink({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
     <Link href={href} className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50">
       <span className="font-display text-base font-bold text-ink">{title}</span>

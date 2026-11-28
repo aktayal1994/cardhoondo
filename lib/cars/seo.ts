@@ -187,3 +187,41 @@ export function trioDescription(models: string[], sources: number): string {
     MAX_DESCRIPTION_CHARS,
   );
 }
+
+/** "Is the X worth buying?" pages: Search Console (Nov 2026) showed searches
+ * like "is fortuner worth the price", "is tata nexon ev a good car". */
+export function worthBuyingTitle(name: string, model: string): string {
+  const y = year();
+  return firstFitting(
+    [
+      `Is the ${name} Worth Buying? Owner Verdict (${y})`,
+      `Is the ${model} Worth Buying? Owner Verdict (${y})`,
+      `Is the ${model} Worth Buying? (${y})`,
+      `${model}: Worth Buying? (${y})`,
+    ],
+    MAX_TITLE_CHARS,
+  );
+}
+
+export function worthBuyingDescription(model: string, likes: string[], complaints: string[], sources: number): string {
+  const y = year();
+  const both =
+    likes.length && complaints.length
+      ? `Owners like its ${joinTwo(likes)} but complain about its ${joinTwo(complaints)}.`
+      : likes.length
+        ? `Owners like its ${joinTwo(likes)}.`
+        : "";
+  return firstFitting(
+    [
+      `Is the ${model} worth buying in ${y}? ${both} Short answer, who it suits, price and crash rating.`,
+      `Is the ${model} worth buying? ${both} From ${sources} owner and expert reviews.`,
+      `Is the ${model} worth buying? ${both}`,
+      ...(likes.length && complaints.length
+        ? [`Is the ${model} worth buying? Owners like its ${likes[0]} but complain about its ${complaints[0]}. Short answer, who it suits, price, crash rating.`,
+           `Is the ${model} worth buying? Owners like its ${likes[0]}, complain about its ${complaints[0]}. Who it suits and who should skip it.`]
+        : []),
+      `Is the ${model} worth buying? The short answer, who it suits and who should skip it, from ${sources} real reviews.`,
+    ],
+    MAX_DESCRIPTION_CHARS,
+  );
+}

@@ -79,18 +79,34 @@ export const fetchCarTopics = unstable_cache(
 
 /** Every published car with the topics it has a page for (for static params, sitemap, links). */
 export const fetchTopicAvailability = unstable_cache(
-  async (): Promise<{ carId: string; topics: TopicKind[]; updatedAt: string | null }[]> => {
+  async (): Promise<TopicAvailability[]> => {
     const cars = await fetchFeaturedCarSummaries();
-    const out: { carId: string; topics: TopicKind[]; updatedAt: string | null }[] = [];
+    const out: TopicAvailability[] = [];
     for (let i = 0; i < cars.length; i += 6) {
       const batch = await Promise.all(cars.slice(i, i + 6).map((c) => fetchCarTopics(c.carId)));
-      for (const t of batch) if (t) out.push({ carId: t.car.carId, topics: availableTopics(t), updatedAt: t.car.updatedAt });
+      for (const t of batch) if (t) out.push({ carId: t.car.carId, topics: availableTopics(t), worthBuying: hasWorthBuying(t), updatedAt: t.car.updatedAt });
     }
     return out;
   },
-  ["car-topic-availability-v1"],
+  ["car-topic-availability-v2"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
+
+export interface TopicAvailability {
+  carId: string;
+  topics: TopicKind[];
+  /** Has an "Is the X worth buying?" page (see hasWorthBuying). */
+  worthBuying: boolean;
+  updatedAt: string | null;
+}
+
+/**
+ * /cars/<slug>/worth-buying exists only for a car still sold new that has both
+ * a pros and a problems page, so the verdict always weighs both sides.
+ */
+export function hasWorthBuying(t: CarTopics): boolean {
+  return t.car.onSale && t.pros !== null && t.problems !== null;
+}
 
 export function availableTopics(t: CarTopics): TopicKind[] {
   return TOPIC_KINDS.filter((k) => t[k] !== null);

@@ -52,6 +52,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
       })),
     ),
+    ...topics
+      .filter((t) => t.worthBuying)
+      .map((t) => ({
+        url: `${SITE_URL}/cars/${carIdToSlug(t.carId)}/worth-buying`,
+        ...(t.updatedAt ? { lastModified: t.updatedAt } : {}),
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      })),
     { url: `${SITE_URL}/compare`, ...(newestCar ? { lastModified: newestCar } : {}), changeFrequency: "weekly", priority: 0.8 },
     ...comparisons.map((c) => {
       const lastModified = newer(c.a.updatedAt, c.b.updatedAt);
