@@ -155,7 +155,7 @@ export function mentionsOtherCar(text: string, ownModel: string, allModels: stri
  * review data is too thin to publish (see isPublishable). Cached per car. */
 export const fetchCarPageData = unstable_cache(
   (carId: string): Promise<CarPageData | null> => loadCarPageData(carId),
-  ["car-page-data-v4"],
+  ["car-page-data-v5"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -303,7 +303,13 @@ export async function loadCarPageData(carId: string): Promise<CarPageData | null
 
 /** Strips the pipeline's own annotations, e.g. "(MG Astor video - ...)". */
 export function cleanTitle(raw: unknown): string | null {
-  const title = String(raw ?? "").replace(/\s*\([^)]*spillover[^)]*\)\s*$/i, "").trim();
+  // Some scraped titles arrive HTML-escaped ("Problems &amp; Mileage").
+  const title = String(raw ?? "")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s*\([^)]*spillover[^)]*\)\s*$/i, "")
+    .trim();
   return title || null;
 }
 

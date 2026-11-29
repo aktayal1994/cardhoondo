@@ -644,3 +644,7 @@ Founder-led rework of the questions (decisions: docs/questionnaire_v4_decisions.
 - Founder's decision (copyright): every review remark on the site is shown in our own words. scripts/paraphrase_quotes.ts rewrote all 10,609 distinct evidence quotes with Gemini into lib/quotes/paraphrases.json (10,580 kept); lib/quotes/paraphrase.ts looks them up. Car, topic, worth-buying, comparison, trio, ranked-guide, study, shared-result and results (facet_scores evidence) views use the rewrite and hide any remark without one. Quotation marks and italics removed; copy now says "summarised in our words"; home page sample quotes rewritten by hand.
 - /cars/<slug>/pros is now a pros-and-cons page: title "<Car> Pros and Cons (2026): Owner Verdict", summary grid, pros then cons (each area on one side by its overall verdict, prosAndCons() in components/CarTopicPage.tsx).
 - Cache keys bumped and car-pages tag invalidated. Verified live.
+
+## 2026-11-29: Reliability pages
+- New `/cars/<slug>/reliability` pages (components/ReliabilityPage.tsx): breakdowns and problems, service and running costs, service centre experience, both sides of each area, owners first, in our own words. Gate in lib/data/fetchCarTopics.ts: 10+ remarks, 8+ by owners, 4+ reviews, 4+ on breakdowns/faults, 6+ usable quotes. 23 cars live. Same "right car for you" poster and Find my car section as the other topic pages; linked from the car page, every topic page and the sitemap (578 URLs).
+- Video titles scraped HTML-escaped ("&amp;") now decoded in cleanTitle.

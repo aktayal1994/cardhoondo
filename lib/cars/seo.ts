@@ -101,7 +101,7 @@ function joinTwo(items: string[]): string {
  * 2026), so the title now carries a count and the year, which searchers scan
  * for. `count` = critical remarks on the page; left out when it is small. */
 export function topicTitle(
-  kind: "problems" | "pros" | "mileage",
+  kind: "problems" | "pros" | "mileage" | "reliability",
   name: string,
   model: string,
   isEv: boolean,
@@ -123,6 +123,13 @@ export function topicTitle(
       `${model} Pros and Cons (${y})`,
       `${model} Pros and Cons`,
     ],
+    reliability: [
+      `${name} Reliability (${y}): Problems and Service Costs`,
+      `${name} Reliability (${y}): What Owners Report`,
+      `${model} Reliability (${y}): Problems and Service Costs`,
+      `${model} Reliability (${y}): What Owners Report`,
+      `${model} Reliability (${y})`,
+    ],
     mileage: [
       `${name} ${m} (${y}): City and Highway, by Owners`,
       `${name} ${m} (${y}): Owner Reports`,
@@ -135,8 +142,21 @@ export function topicTitle(
   return firstFitting([...sets[kind]], MAX_TITLE_CHARS);
 }
 
+/** Reliability pages: "is X reliable", "X maintenance cost", "X long term review". */
+export function reliabilityDescription(model: string, owners: number, sources: number, complaints: string[]): string {
+  const c = complaints.slice(0, 2).join(", ");
+  return firstFitting(
+    [
+      `Is the ${model} reliable? ${owners} owner reports from ${sources} reviews on breakdowns, service costs and the service centre${c ? `. Most raised: ${c}` : ""}.`,
+      `Is the ${model} reliable? ${owners} owner reports from ${sources} reviews on breakdowns, service costs and the service centre.`,
+      `Is the ${model} reliable? Owner reports on breakdowns, service costs and the service centre.`,
+    ],
+    MAX_DESCRIPTION_CHARS,
+  );
+}
+
 export function topicDescription(
-  kind: "problems" | "pros" | "mileage",
+  kind: "problems" | "pros" | "mileage" | "reliability", // reliability pages use reliabilityDescription
   model: string,
   count: number,
   sources: number,

@@ -43,6 +43,7 @@ export function topicPath(carId: string, kind: TopicKind): string {
 export function topicLinkLabel(kind: TopicKind, model: string, isEv: boolean): string {
   if (kind === "problems") return `${model} problems owners report`;
   if (kind === "pros") return `${model} pros and cons`;
+  if (kind === "reliability") return `${model} reliability and service costs`;
   return `${model} ${isEv ? "real range" : "real mileage"}`;
 }
 
@@ -62,7 +63,7 @@ export default function CarTopicPage({
   const crumb = kind === "problems" ? "Problems" : kind === "pros" ? "Pros and cons" : isEv ? "Real range" : "Real mileage";
   const rivals = comparisons.map((c) => (c.a.carId === car.carId ? c.b : c.a));
 
-  const facets = kind === "mileage" ? [] : kind === "pros" ? prosAndCons(topics).pros : (topics[kind] ?? []);
+  const facets = kind === "mileage" || kind === "reliability" ? [] : kind === "pros" ? prosAndCons(topics).pros : (topics[kind] ?? []);
   const mileage = topics.mileage;
   const remarkCount =
     kind === "mileage" ? (mileage?.quoteCount ?? 0) : facets.reduce((s, f) => s + f.matchingClaims, 0);

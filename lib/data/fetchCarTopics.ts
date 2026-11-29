@@ -9,6 +9,7 @@ import type { CarPageData } from "./fetchCarPage";
  *   /cars/<slug>/problems  what owners and experts complain about
  *   /cars/<slug>/pros      what they praise
  *   /cars/<slug>/mileage   real mileage (or real range for an EV)
+ *   /cars/<slug>/reliability  breakdowns, service costs and the service centre
  *
  * Built only from review_claims (same rows as the review page; no AI text, no
  * spec-sheet figures). A topic page exists only when it clears its own
@@ -16,8 +17,8 @@ import type { CarPageData } from "./fetchCarPage";
  * "real mileage" page. Cached for a day under the car-pages tag.
  */
 
-export type TopicKind = "problems" | "pros" | "mileage";
-export const TOPIC_KINDS: TopicKind[] = ["problems", "pros", "mileage"];
+export type TopicKind = "problems" | "pros" | "mileage" | "reliability";
+export const TOPIC_KINDS: TopicKind[] = ["problems", "pros", "mileage", "reliability"];
 
 export interface TopicQuote {
   text: string;
@@ -52,12 +53,38 @@ export interface MileageGroup {
   quotes: (TopicQuote & { facet: string })[];
 }
 
+export interface ReliabilityFacet {
+  facet: string;
+  theme: string;
+  /** Overall verdict from every claim on this area, null if under 3 claims. */
+  score: number | null;
+  totalClaims: number;
+  positive: number;
+  negative: number;
+  ownerClaims: number;
+  /** Both sides, owners first. */
+  quotes: TopicQuote[];
+}
+
+export type ReliabilityGroupKey = "reliability" | "service_cost" | "after_sales_dealer";
+
+export interface ReliabilityTopic {
+  groups: { key: ReliabilityGroupKey; facets: ReliabilityFacet[]; positive: number; negative: number }[];
+  totalClaims: number;
+  positive: number;
+  negative: number;
+  ownerClaims: number;
+  sourceCount: number;
+  quoteCount: number;
+}
+
 export interface CarTopics {
   car: CarPageData;
   isEv: boolean;
   problems: TopicFacet[] | null;
   pros: TopicFacet[] | null;
   mileage: { groups: MileageGroup[]; quoteCount: number; sourceCount: number; ownerCount: number } | null;
+  reliability: ReliabilityTopic | null;
 }
 
 // Evidence bars. A topic needs real breadth, not one chatty reviewer.
@@ -67,6 +94,13 @@ const MIN_TOPIC_QUOTES = 8;
 const MIN_MILEAGE_QUOTES = 5;
 const MIN_MILEAGE_SOURCES = 3;
 const QUOTES_PER_FACET = 4;
+// Reliability pages lean on owners: experts rarely live with a car long enough.
+const MIN_RELIABILITY_CLAIMS = 10;
+const MIN_RELIABILITY_OWNER_CLAIMS = 8;
+const MIN_RELIABILITY_SOURCES = 4;
+const MIN_RELIABILITY_CORE = 4; // remarks on breakdowns, engine/gearbox, electricals or wear
+const MIN_RELIABILITY_QUOTES = 6;
+const RELIABILITY_GROUPS: ReliabilityGroupKey[] = ["reliability", "service_cost", "after_sales_dealer"];
 const QUOTE_MIN_CHARS = 25;
 const QUOTE_MAX_CHARS = 300;
 
@@ -74,7 +108,7 @@ const CAR_DATA_TTL_SECONDS = 86400;
 
 export const fetchCarTopics = unstable_cache(
   (carId: string): Promise<CarTopics | null> => loadCarTopics(carId),
-  ["car-topics-v2"],
+  ["car-topics-v5"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -89,7 +123,7 @@ export const fetchTopicAvailability = unstable_cache(
     }
     return out;
   },
-  ["car-topic-availability-v3"],
+  ["car-topic-availability-v6"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -131,8 +165,10 @@ async function loadCarTopics(carId: string): Promise<CarTopics | null> {
   const allModels = ((modelsRes.data ?? []) as any[]).map((m) => String(m.model));
   const claims = (claimRes.data ?? []) as any[];
 
-  const seen = new Set<string>();
-  const toQuote = (c: any): TopicQuote | null => {
+  // Each page dedupes its own quotes (a remark may appear on both problems and reliability).
+  const pageSeen = new Set<string>();
+  const seen = pageSeen;
+  const toQuote = (c: any, seen: Set<string> = pageSeen): TopicQuote | null => {
     if (/spillover|branded content|sponsored|paid partnership/i.test(String(c.source_title ?? ""))) return null;
     const text = cleanQuote(c.evidence_quote);
     if (text.length < QUOTE_MIN_CHARS || text.length > QUOTE_MAX_CHARS || seen.has(text)) return null;
@@ -235,10 +271,84 @@ async function loadCarTopics(carId: string): Promise<CarTopics | null> {
         }
       : null;
 
+  // Reliability: breakdowns and wear, running costs, and the service centre,
+  // both sides of each, owners first.
+  const ownersFirst = (a: any, b: any) =>
+    Number(b.source_type === "ownership") - Number(a.source_type === "ownership") ||
+    String(b.published_at ?? "").localeCompare(String(a.published_at ?? ""));
+  const relRows = claims.filter(
+    (c) =>
+      RELIABILITY_GROUPS.includes(c.theme) &&
+      !/spillover|branded content|sponsored|paid partnership/i.test(String(c.source_title ?? "")),
+  );
+  const relSeen = new Set<string>();
+  const relGroups: ReliabilityTopic["groups"] = [];
+  let relQuotes = 0;
+  for (const key of RELIABILITY_GROUPS) {
+    const byFacet = new Map<string, any[]>();
+    for (const c of relRows.filter((r) => r.theme === key)) (byFacet.get(c.facet) ?? byFacet.set(c.facet, []).get(c.facet)!).push(c);
+    const facets: ReliabilityFacet[] = [];
+    for (const [facet, rows] of byFacet) {
+      // Alternate the two sides so a mixed area shows both, owners first in each.
+      const neg = rows.filter((r) => r.sentiment === "negative").sort(ownersFirst);
+      const pos = rows.filter((r) => r.sentiment !== "negative").sort(ownersFirst);
+      const ordered: any[] = [];
+      for (let i = 0; i < Math.max(neg.length, pos.length); i++) {
+        if (neg[i]) ordered.push(neg[i]);
+        if (pos[i]) ordered.push(pos[i]);
+      }
+      const quotes: TopicQuote[] = [];
+      for (const c of ordered) {
+        if (quotes.length >= QUOTES_PER_FACET) break;
+        const q = toQuote(c, relSeen);
+        if (q) quotes.push(q);
+      }
+      if (quotes.length === 0) continue;
+      facets.push({
+        facet,
+        theme: key,
+        score: scoreByFacet.get(facet) ?? null,
+        totalClaims: rows.length,
+        positive: rows.filter((r) => r.sentiment === "positive").length,
+        negative: neg.length,
+        ownerClaims: rows.filter((r) => r.source_type === "ownership").length,
+        quotes,
+      });
+      relQuotes += quotes.length;
+    }
+    if (!facets.length) continue;
+    facets.sort((a, b) => b.totalClaims - a.totalClaims);
+    relGroups.push({
+      key,
+      facets,
+      positive: facets.reduce((s, f) => s + f.positive, 0),
+      negative: facets.reduce((s, f) => s + f.negative, 0),
+    });
+  }
+  const relOwner = relRows.filter((r) => r.source_type === "ownership").length;
+  const relSources = new Set(relRows.map((r) => String(r.video_id ?? r.post_id ?? ""))).size;
+  const relCore = relRows.filter((r) => r.theme === "reliability").length;
+  const reliability: ReliabilityTopic | null =
+    relRows.length >= MIN_RELIABILITY_CLAIMS &&
+    relOwner >= MIN_RELIABILITY_OWNER_CLAIMS &&
+    relSources >= MIN_RELIABILITY_SOURCES &&
+    relCore >= MIN_RELIABILITY_CORE &&
+    relQuotes >= MIN_RELIABILITY_QUOTES
+      ? {
+          groups: relGroups,
+          totalClaims: relRows.length,
+          positive: relRows.filter((r) => r.sentiment === "positive").length,
+          negative: relRows.filter((r) => r.sentiment === "negative").length,
+          ownerClaims: relOwner,
+          sourceCount: relSources,
+          quoteCount: relQuotes,
+        }
+      : null;
+
   const fuels = new Set(car.powertrains.map((p) => (p.fuel ?? "").toLowerCase()).filter(Boolean));
   const isEv = fuels.size > 0 && [...fuels].every((f) => f === "electric");
 
-  return { car, isEv, problems, pros, mileage };
+  return { car, isEv, problems, pros, mileage, reliability };
 }
 
 const ACRONYMS = new Set(["at", "mt", "amt", "dct", "cvt", "ivt", "cng", "ev", "awd", "4x4", "4wd", "tgdi", "hev"]);
