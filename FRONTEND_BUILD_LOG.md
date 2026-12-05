@@ -648,3 +648,7 @@ Founder-led rework of the questions (decisions: docs/questionnaire_v4_decisions.
 ## 2026-11-29: Reliability pages
 - New `/cars/<slug>/reliability` pages (components/ReliabilityPage.tsx): breakdowns and problems, service and running costs, service centre experience, both sides of each area, owners first, in our own words. Gate in lib/data/fetchCarTopics.ts: 10+ remarks, 8+ by owners, 4+ reviews, 4+ on breakdowns/faults, 6+ usable quotes. 23 cars live. Same "right car for you" poster and Find my car section as the other topic pages; linked from the car page, every topic page and the sitemap (578 URLs).
 - Video titles scraped HTML-escaped ("&amp;") now decoded in cleanTitle.
+
+## 2026-12-05: problems and mileage page titles rewritten for click rate
+
+Search Console (last 7 days to 2 Dec): problems pages rank 5-7 but get 0.5-2% CTR; Fronx mileage had 1,068 impressions at 0.5%. Titles now lead with the short model name and use the words people search with ("Fronx Problems & Disadvantages: 104 Real Complaints (2026)", "Fronx Mileage (2026): Real-World City & Highway Reports"). Only `lib/cars/seo.ts` changed. Verified all 101 live problems/mileage titles are 60 characters or less.

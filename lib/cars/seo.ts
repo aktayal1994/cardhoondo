@@ -111,10 +111,14 @@ export function topicTitle(
   const y = year();
   const n = count >= 5 ? `${count} ` : "";
   const sets = {
+    // 5 Dec 2026: still 0.5-2% CTR at position 5-7. Searches are typed as the
+    // bare model plus "problems / issues / disadvantages / negative reviews",
+    // so the short model name leads and the title carries those words.
     problems: [
-      `${name} Problems: ${n}Real Complaints (${y})`,
-      `${model} Problems: ${n}Real Complaints (${y})`,
-      `${model} Problems and Complaints (${y})`,
+      `${model} Problems & Disadvantages: ${n}Real Complaints (${y})`,
+      `${model} Problems & Issues: ${n}Real Complaints (${y})`,
+      `${model} Problems & Disadvantages (${y})`,
+      `${model} Problems & Issues (${y})`,
       `${model} Problems (${y})`,
     ],
     pros: [
@@ -130,12 +134,12 @@ export function topicTitle(
       `${model} Reliability (${y}): What Owners Report`,
       `${model} Reliability (${y})`,
     ],
+    // 5 Dec 2026: Fronx mileage drew 1,068 impressions in a week at 0.5% CTR.
+    // Searches read "<model> mileage", "<model> mileage real world".
     mileage: [
-      `${name} ${m} (${y}): City and Highway, by Owners`,
-      `${name} ${m} (${y}): Owner Reports`,
-      `${name} ${m} (${y})`,
-      `${model} ${m} (${y}): City and Highway, by Owners`,
-      `${model} ${m} (${y}): What Owners Get`,
+      `${model} ${isEv ? "Range" : "Mileage"} (${y}): Real-World City & Highway Reports`,
+      `${model} ${isEv ? "Range" : "Mileage"} (${y}): Real-World City & Highway`,
+      `${model} ${m} (${y}): City & Highway`,
       `${model} ${m} (${y})`,
     ],
   } as const;
