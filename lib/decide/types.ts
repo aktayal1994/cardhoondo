@@ -1,5 +1,9 @@
 /** Client-safe shapes for "Decide between" (/decide, /api/decide). */
 
+import type { CatalogVariant } from "../scoring/types";
+
+type PriceBasis = NonNullable<CatalogVariant["price_basis"]>;
+
 export interface DecideAreaVerdict {
   facet: string;
   label: string;
@@ -16,6 +20,9 @@ export interface DecideCar {
   fuel: string;
   transmission: string;
   price_on_road: number | null;
+  /** Where the price is for, and how we got it (see formatOnRoad). */
+  price_city: string;
+  price_basis: PriceBasis;
   score: number;
   facets_with_data: number;
   /** Where reviews rate it best, weighted by what this buyer cares about. */
@@ -67,6 +74,8 @@ export interface DecideResult {
   /** car_id -> /cars/<slug> for cars with a published review page. */
   car_pages: Record<string, string>;
   compare_links: { slug: string; a: string; b: string }[];
+  /** The city every price on the page is for ("New Delhi" without a pincode). */
+  price_city: string;
   /** One car the buyer did NOT pick that clearly suits their answers better
    * than their best pick (or the best fit when none of theirs fit). Absent
    * when their own pick is already as good as anything of the same shape. */
@@ -81,6 +90,8 @@ export interface DecideSuggestion {
   fuel: string;
   transmission: string;
   price_on_road: number | null;
+  price_city: string;
+  price_basis: PriceBasis;
   /** /cars/<slug>, when the car has a review page. */
   slug?: string;
   /** "better": beats `beats_model` by a clear margin. "fits": none of the

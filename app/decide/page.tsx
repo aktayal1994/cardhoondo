@@ -17,7 +17,9 @@ export const metadata: Metadata = pageMetadata({
  * Server shell (heading and explainer in the first HTML) around the client
  * flow, which reads ?cars= so it renders only in the browser.
  */
-export default function DecidePage() {
+export default async function DecidePage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  // The "I have cars in mind" path of Find my car asks for contact details.
+  const fromFind = (await searchParams).from === "find";
   return (
     <main className="min-h-screen bg-paper">
       <GuideNav />
@@ -29,7 +31,7 @@ export default function DecidePage() {
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-ink-soft">
             Pick the cars you are deciding between, tell us how you drive, and we rank just those, using what owners and
-            expert reviewers say. Takes about a minute. No phone number needed.
+            expert reviewers say. {fromFind ? "Takes about two minutes." : "Takes about a minute. No phone number needed."}
           </p>
         </div>
         <Suspense fallback={<p className="mt-8 text-sm text-ink-soft">Loading cars…</p>}>

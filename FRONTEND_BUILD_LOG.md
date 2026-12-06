@@ -663,3 +663,9 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - `/decide` accepts one car (`DECIDE_MIN_CARS = 1`).
 - `runDecision` adds `suggestion`: the best car outside the picked list (same body types, fuels the picked cars come in unless a fuel was chosen, seats no more than the biggest pick, price at most 10% over the dearest version shown, one per family) when it beats the best pick by 8%+ in the same full-pool ranking, or the best fit when none of theirs fit. Card with "Add to my comparison" (re-runs with it) and review link.
 - GA: `find_start_cars_in_mind`, `find_start_from_zero`, `decide_suggestion_shown`, `decide_suggestion_added`, `decide_suggestion_review_opened`.
+
+## 2026-12-06: cars-in-mind path asks name, pincode, phone
+
+- `/decide?from=find` shows `IntroStep` (eventPrefix `decide_intro`) after the questions; `/api/decide` takes name/pincode/phone_number/consent_notice_version (all or none; consent required), upserts `respondents`, records consent source `decide`, prices for the pincode city (`loadCityPrices`/`priceForCity` now exported), and stores the run in new table `decide_runs` (DDL in supabase/schema.sql, applied 6 Dec). Standalone /decide stays anonymous and unstored.
+- Prices on /decide show their city; header says "No phone number needed" only off the find path.
+- GA: `decide_intro_shown`, `decide_intro_{name,pincode,phone}_started`, `decide_intro_blocked`, `decide_intro_submitted`.

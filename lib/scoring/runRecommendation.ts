@@ -12,7 +12,7 @@ type CityPrices = { city: CityMasterEntry; prices: Map<string, number> } | null;
 
 /** Pincode -> city -> that city's scraped prices. Null (= Delhi prices) on
  * no/invalid pincode or any failure. Runs alongside the main data fetch. */
-async function loadCityPrices(pincode: string | null | undefined): Promise<CityPrices> {
+export async function loadCityPrices(pincode: string | null | undefined): Promise<CityPrices> {
   if (!pincode) return null;
   try {
     const resolved = await resolvePincodeCity(pincode);
@@ -30,7 +30,7 @@ async function loadCityPrices(pincode: string | null | undefined): Promise<CityP
  * variant: scraped city price, else the city estimate on ex-showroom
  * (rtoFallback.ts), else the catalog's New Delhi price.
  */
-function priceForCity(variants: CatalogVariant[], cityPrices: CityPrices): CatalogVariant[] {
+export function priceForCity(variants: CatalogVariant[], cityPrices: CityPrices): CatalogVariant[] {
   const delhi = (v: CatalogVariant): CatalogVariant => ({ ...v, price_city: "New Delhi", price_basis: "delhi" });
   if (!cityPrices) return variants.map(delhi);
   const { city, prices } = cityPrices;

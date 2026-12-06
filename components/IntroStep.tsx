@@ -24,6 +24,10 @@ interface IntroStepProps {
    * one-tap confirmation instead of the empty form (they can still change them). */
   savedContact?: Contact;
   onContinue: (values: IntroValues) => void;
+  /** GA event prefix for the field/blocked events: "intro" (Find my car's
+   * questionnaire, the default) or "decide_intro" (the cars-in-mind path),
+   * so the two funnels never share an event name. */
+  eventPrefix?: "intro" | "decide_intro";
 }
 
 function maskPhone(phone: string): string {
@@ -41,7 +45,7 @@ function maskPhone(phone: string): string {
  * than a slightly lower completion rate, since the human-handoff step
  * (WhatsApp/call outreach) depends on it.
  */
-export default function IntroStep({ initialValues, savedContact, onContinue }: IntroStepProps) {
+export default function IntroStep({ initialValues, savedContact, onContinue, eventPrefix = "intro" }: IntroStepProps) {
   const [name, setName] = useState(initialValues?.name ?? savedContact?.name ?? "");
   const [pincode, setPincode] = useState(initialValues?.pincode ?? savedContact?.pincode ?? "");
   const [phone, setPhone] = useState(initialValues?.phone_number ?? savedContact?.phone_number ?? "");
@@ -55,7 +59,7 @@ export default function IntroStep({ initialValues, savedContact, onContinue }: I
   function trackFieldStart(field: "name" | "pincode" | "phone") {
     if (startedFields.current.has(field)) return;
     startedFields.current.add(field);
-    trackEvent(`intro_${field}_started`);
+    trackEvent(`${eventPrefix}_${field}_started`);
   }
 
   const nameError = touched && name.trim().length === 0;
@@ -71,7 +75,7 @@ export default function IntroStep({ initialValues, savedContact, onContinue }: I
         !isValidPincode(pincode) && "pincode",
         !isValidPhoneNumber(phone) && "phone",
       ].filter(Boolean);
-      trackEvent("intro_blocked", { fields: invalid.join(",") });
+      trackEvent(`${eventPrefix}_blocked`, { fields: invalid.join(",") });
       return;
     }
     onContinue({ name: name.trim(), pincode, phone_number: phone, consent_notice_version: CURRENT_NOTICE_VERSION });

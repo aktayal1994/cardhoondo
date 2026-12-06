@@ -15,6 +15,7 @@ import {
 import { EVIDENCE_PRIOR, scoreCar } from "../scoring/scoreRecommendation";
 import type { CatalogVariant, EvidenceQuote, ScoreBreakdownItem } from "../scoring/types";
 import { fetchRecommendationData } from "../data/fetchRecommendationData";
+import { loadCityPrices, priceForCity } from "../scoring/runRecommendation";
 import { fetchPublishedComparisons } from "../data/fetchComparisons";
 import { fetchFeaturedCarSummaries } from "../data/fetchCarPage";
 import { comparisonSlug } from "../cars/comparisons";
@@ -129,6 +130,7 @@ function adjustmentLines(variant: CatalogVariant, answers: QuestionnaireAnswers,
 
 /** Why a car the buyer picked could not be ranked at all, in plain words. */
 function notFitReasons(
+  cityName: string,
   carId: string,
   variants: CatalogVariant[],
   answers: QuestionnaireAnswers,
@@ -149,7 +151,7 @@ function notFitReasons(
       if (prices.length) {
         const lo = Math.min(...prices) / 100000;
         const hi = Math.max(...prices) / 100000;
-        reasons.add(`No version of it fits your budget (it costs ₹${lo.toFixed(1)} to ₹${hi.toFixed(1)} lakh on-road in New Delhi).`);
+        reasons.add(`No version of it fits your budget (it costs ₹${lo.toFixed(1)} to ₹${hi.toFixed(1)} lakh on-road in ${cityName}).`);
       } else {
         reasons.add("We don't have its price yet, so we can't check it against your budget.");
       }
@@ -200,13 +202,19 @@ function areasFor(winner: ScoreBreakdownItem[], other: ScoreBreakdownItem[], wei
   return { ahead, behind };
 }
 
-export async function runDecision(carIds: string[], answers: QuestionnaireAnswers): Promise<DecideResult> {
+export async function runDecision(
+  carIds: string[],
+  answers: QuestionnaireAnswers,
+  opts: { pincode?: string | null } = {},
+): Promise<DecideResult> {
   const weights = deriveWeightVector(answers);
-  const data = await fetchRecommendationData();
+  // A pincode (the "cars in mind" path of Find my car asks for one) prices
+  // every car for that city, as Find my car does; otherwise New Delhi.
+  const [data, cityPrices] = await Promise.all([fetchRecommendationData(), loadCityPrices(opts.pincode)]);
+  const allPriced = priceForCity(data.catalogVariants, cityPrices);
+  const cityName = cityPrices?.city.display_name ?? "New Delhi";
   const picked = new Set(carIds);
-  const catalogVariants = data.catalogVariants
-    .filter((v) => picked.has(v.car_id))
-    .map((v) => ({ ...v, price_city: "New Delhi", price_basis: "delhi" as const }));
+  const catalogVariants = allPriced.filter((v) => picked.has(v.car_id));
 
   const out = recommend({
     answers,
@@ -262,6 +270,8 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
       fuel: fuelLabel(v.fuel_type ?? ""),
       transmission: transmissionOf(v),
       price_on_road: c.price_on_road,
+      price_city: c.price_city ?? "New Delhi",
+      price_basis: c.price_basis ?? "delhi",
       score: c.composite_score,
       facets_with_data: c.facets_with_data,
       strengths: best.map(asVerdict),
@@ -278,6 +288,7 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
       name: nameOf(id),
       model: modelOf(id),
       reasons: notFitReasons(
+        cityName,
         id,
         catalogVariants.filter((v) => v.car_id === id),
         answers,
@@ -313,15 +324,15 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
   const fuelAnswer = Array.isArray(answers.q_fuel) ? answers.q_fuel : answers.q_fuel ? [answers.q_fuel] : [];
   const pickedFuels =
     fuelAnswer.length === 0 || fuelAnswer.includes("No preference")
-      ? new Set(data.catalogVariants.filter((v) => picked.has(v.car_id)).map((v) => v.fuel_type))
+      ? new Set(allPriced.filter((v) => picked.has(v.car_id)).map((v) => v.fuel_type))
       : null;
-  const pickedSeats = data.catalogVariants
+  const pickedSeats = allPriced
     .filter((v) => picked.has(v.car_id) && v.seating_capacity != null)
     .map((v) => Number(v.seating_capacity));
   const maxSeats = pickedSeats.length ? Math.max(...pickedSeats) : null;
   const shownPrices = cars.map((c) => c.price_on_road).filter((p): p is number => p != null);
   const priceCap = shownPrices.length ? Math.max(...shownPrices) * 1.1 : null;
-  const poolVariants = data.catalogVariants
+  const poolVariants = allPriced
     .filter((v) => bodies.size === 0 || bodies.has(BODY_OF[v.car_id]))
     .filter((v) => !pickedFuels || pickedFuels.has(v.fuel_type))
     // Never bigger than their biggest pick: weighing two 5-seaters is not a
@@ -330,8 +341,7 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
     // Not a big step up in price either: at most 10% over the dearest version
     // we picked for them (the slider starts wide, so the budget alone let a
     // ₹19 lakh car through for a ₹14 lakh Venue-vs-Sonet buyer).
-    .filter((v) => priceCap == null || (v.on_road_price ?? v.ex_showroom_price ?? Infinity) <= priceCap)
-    .map((v) => ({ ...v, price_city: "New Delhi", price_basis: "delhi" as const }));
+    .filter((v) => priceCap == null || (v.on_road_price ?? v.ex_showroom_price ?? Infinity) <= priceCap);
   const pool = recommend({
     answers,
     weights,
@@ -370,6 +380,8 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
       fuel: fuelLabel(v.fuel_type ?? ""),
       transmission: transmissionOf(v),
       price_on_road: outsider.price_on_road,
+      price_city: outsider.price_city ?? "New Delhi",
+      price_basis: outsider.price_basis ?? "delhi",
       ...(pageIds.has(outsider.car_id) ? { slug: carIdToSlug(outsider.car_id) } : {}),
       kind,
       ...(kind === "better" && bestPicked
@@ -394,6 +406,7 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
     verdict,
     car_pages: Object.fromEntries(carIds.filter((id) => pageIds.has(id)).map((id) => [id, carIdToSlug(id)])),
     compare_links: compareLinks,
+    price_city: cityName,
     ...(suggestion ? { suggestion } : {}),
   };
 }

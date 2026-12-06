@@ -12,6 +12,10 @@ import { carDisplayName } from "../lib/cars/featured";
 import { fuelLabel } from "../lib/cars/format";
 import { formatOnRoad } from "../lib/format";
 import { trackEvent } from "../lib/analytics";
+import IntroStep, { type IntroValues } from "./IntroStep";
+import { loadQuestionnaireState, saveIntro } from "../lib/questionnaireStore";
+import { readUtm } from "../lib/utm";
+import { useMe } from "../lib/auth/useMe";
 import { BUDGET_SLIDER_MIN, BUDGET_SLIDER_TOP } from "../lib/scoring/recommend";
 import { DECIDE_QUESTION_IDS, type DecideArea, type DecideCar, type DecideResult, type DecideSuggestion } from "../lib/decide/types";
 
@@ -81,6 +85,36 @@ export default function DecideFlow() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
+  // The "I have cars in mind" path of Find my car (/decide?from=find) asks
+  // name, pincode and phone before the result, like the questionnaire does.
+  // Standalone Compare my cars stays anonymous.
+  const [fromFind] = useState(() => params.get("from") === "find");
+  const [contact, setContact] = useState<IntroValues | null>(null);
+  const [stageBeforeContact, setStageBeforeContact] = useState(false);
+  const [initialContact, setInitialContact] = useState<IntroValues | undefined>(undefined);
+  const [savedContact, setSavedContact] = useState<IntroValues | undefined>(undefined);
+  const me = useMe();
+
+  // Details already typed in this tab (e.g. a from-zero search) prefill the
+  // form; signed-in people see the details from their last saved search.
+  useEffect(() => {
+    if (!fromFind) return;
+    const intro = loadQuestionnaireState().intro;
+    if (intro?.consent_notice_version) setInitialContact(intro);
+  }, [fromFind]);
+  useEffect(() => {
+    if (!fromFind || me.status !== "authed") return;
+    let cancelled = false;
+    fetch("/api/me/contact", { cache: "no-store", credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.contact) setSavedContact(json.contact);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [fromFind, me.status]);
 
   // ?cars=a,b from a comparison or car page starts with them picked.
   useEffect(() => {
@@ -160,20 +194,32 @@ export default function DecideFlow() {
     });
   }
 
-  async function run(ids: string[] = picked) {
+  async function run(ids: string[] = picked, who: IntroValues | null = contact) {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/decide", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ car_ids: ids, answers }),
+        body: JSON.stringify({
+          car_ids: ids,
+          answers,
+          ...(who
+            ? {
+                name: who.name,
+                pincode: who.pincode,
+                phone_number: who.phone_number,
+                consent_notice_version: who.consent_notice_version,
+                utm: readUtm(),
+              }
+            : {}),
+        }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error ?? "Something went wrong.");
       setResult(json as DecideResult);
       setStage("result");
-      router.replace(`/decide?cars=${ids.join(",")}`, { scroll: false });
+      router.replace(`/decide?cars=${ids.join(",")}${fromFind ? "&from=find" : ""}`, { scroll: false });
       trackEvent("decide_run", { cars: ids.length });
       const s = (json as DecideResult).suggestion;
       if (s) trackEvent("decide_suggestion_shown", { car_id: s.car_id, kind: s.kind });
@@ -287,7 +333,31 @@ export default function DecideFlow() {
         </section>
       )}
 
-      {stage === "ask" && (
+      {stage === "ask" && stageBeforeContact && (
+        <section className="mt-2">
+          <button type="button" onClick={() => setStageBeforeContact(false)} className="mt-4 text-sm font-medium text-accent-rust underline underline-offset-2">
+            Back to the questions
+          </button>
+          {loading ? (
+            <p className="mt-8 text-sm text-ink-soft">Weighing them up…</p>
+          ) : (
+            <IntroStep
+              initialValues={initialContact}
+              savedContact={savedContact}
+              eventPrefix="decide_intro"
+              onContinue={(values) => {
+                saveIntro(values);
+                setContact(values);
+                trackEvent("decide_intro_submitted");
+                void run(picked, values).then(() => setStageBeforeContact(false));
+              }}
+            />
+          )}
+          {error && <p className="mt-4 text-sm font-medium text-red-700">{error}</p>}
+        </section>
+      )}
+
+      {stage === "ask" && !stageBeforeContact && (
         <section className="mt-6">
           <button type="button" onClick={() => setStage("pick")} className="text-sm font-medium text-accent-rust underline underline-offset-2">
             Change cars
@@ -309,10 +379,24 @@ export default function DecideFlow() {
           <button
             type="button"
             disabled={missing.length > 0 || loading}
-            onClick={() => run()}
+            onClick={() => {
+              if (fromFind && !contact) {
+                setStageBeforeContact(true);
+                trackEvent("decide_intro_shown");
+                scrollTop();
+                return;
+              }
+              void run();
+            }}
             className="mt-10 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent-rust px-5 py-3 text-sm font-semibold text-stage transition hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
-            {loading ? "Weighing them up…" : missing.length > 0 ? `${missing.length} more to answer` : "Which one suits me?"}
+            {loading
+              ? "Weighing them up…"
+              : missing.length > 0
+                ? `${missing.length} more to answer`
+                : fromFind && !contact
+                  ? "Next: a few details"
+                  : "Which one suits me?"}
             {!loading && missing.length === 0 && <ArrowRight className="h-4 w-4" />}
           </button>
         </section>
@@ -557,7 +641,7 @@ function ResultView({
         </Link>
       </div>
       <p className="mt-6 text-xs leading-relaxed text-ink-faint">
-        Ranked with the same scoring as Find my car, using only owner and expert reviews. Prices are New Delhi on-road. No dealer or maker pays to change this.
+        Ranked with the same scoring as Find my car, using only owner and expert reviews. Prices are {result.price_city ?? "New Delhi"} on-road. No dealer or maker pays to change this.
       </p>
     </section>
   );
@@ -617,7 +701,7 @@ function CarCard({ car, slug }: { car: DecideCar; slug?: string }) {
         Best version for you: {car.variant_id} · {car.fuel}
         {car.transmission ? ` ${car.transmission.toLowerCase()}` : ""}
       </p>
-      <p className="mt-1 text-sm font-medium text-ink">{formatOnRoad(car.price_on_road, "New Delhi", "delhi")}</p>
+      <p className="mt-1 text-sm font-medium text-ink">{formatOnRoad(car.price_on_road, car.price_city, car.price_basis)}</p>
 
       {car.strengths.length > 0 && (
         <>
@@ -678,7 +762,7 @@ function SuggestionCard({
       <h3 className="mt-1 font-display text-xl font-bold text-ink">{s.name}</h3>
       <p className="mt-0.5 text-xs text-ink-faint">
         Best version for you: {s.variant_id} · {s.fuel}
-        {s.transmission ? ` ${s.transmission.toLowerCase()}` : ""} · {formatOnRoad(s.price_on_road, "New Delhi", "delhi")}
+        {s.transmission ? ` ${s.transmission.toLowerCase()}` : ""} · {formatOnRoad(s.price_on_road, s.price_city, s.price_basis)}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-ink">
         {s.kind === "better" && s.beats_model
