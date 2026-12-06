@@ -13,9 +13,11 @@ import { fuelLabel } from "../lib/cars/format";
 import { formatOnRoad } from "../lib/format";
 import { trackEvent } from "../lib/analytics";
 import { BUDGET_SLIDER_MIN, BUDGET_SLIDER_TOP } from "../lib/scoring/recommend";
-import { DECIDE_QUESTION_IDS, type DecideArea, type DecideCar, type DecideResult } from "../lib/decide/types";
+import { DECIDE_QUESTION_IDS, type DecideArea, type DecideCar, type DecideResult, type DecideSuggestion } from "../lib/decide/types";
 
-const MIN_CARS = 2;
+/** One is enough: a single car still gets its fit and, if one suits the
+ * buyer clearly better, a suggestion from outside their list. */
+const MIN_CARS = 1;
 /** From this many cars on, a gentle pointer to Find my car (never a block). */
 const MANY_CARS = 7;
 
@@ -158,21 +160,23 @@ export default function DecideFlow() {
     });
   }
 
-  async function run() {
+  async function run(ids: string[] = picked) {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/decide", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ car_ids: picked, answers }),
+        body: JSON.stringify({ car_ids: ids, answers }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error ?? "Something went wrong.");
       setResult(json as DecideResult);
       setStage("result");
-      router.replace(`/decide?cars=${picked.join(",")}`, { scroll: false });
-      trackEvent("decide_run", { cars: picked.length });
+      router.replace(`/decide?cars=${ids.join(",")}`, { scroll: false });
+      trackEvent("decide_run", { cars: ids.length });
+      const s = (json as DecideResult).suggestion;
+      if (s) trackEvent("decide_suggestion_shown", { car_id: s.car_id, kind: s.kind });
       scrollTop();
     } catch (e) {
       setError((e as Error).message);
@@ -191,8 +195,11 @@ export default function DecideFlow() {
 
       {stage === "pick" && (
         <section className="mt-6">
-          <h2 className="font-display text-xl font-bold text-ink">Which cars are you stuck between?</h2>
-          <p className="mt-1 text-sm text-ink-soft">Add {MIN_CARS} or more. We&rsquo;ll rank only these, for how you drive.</p>
+          <h2 className="font-display text-xl font-bold text-ink">Which cars are you considering?</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Add one or more. We&rsquo;ll rank only these, for how you drive, and tell you if a car you didn&rsquo;t list suits you
+            clearly better.
+          </p>
 
           <div className="relative mt-4">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
@@ -258,7 +265,7 @@ export default function DecideFlow() {
           {picked.length >= MANY_CARS && (
             <p className="mt-6 rounded-[14px] bg-wash px-4 py-3 text-sm text-ink">
               That&rsquo;s a long list.{" "}
-              <Link href="/questionnaire/core-requirements" className="font-semibold text-accent-rust underline underline-offset-2">
+              <Link href="/questionnaire/core-requirements?start=zero" className="font-semibold text-accent-rust underline underline-offset-2">
                 Find my car
               </Link>{" "}
               can narrow it down for you, or carry on here.
@@ -302,7 +309,7 @@ export default function DecideFlow() {
           <button
             type="button"
             disabled={missing.length > 0 || loading}
-            onClick={run}
+            onClick={() => run()}
             className="mt-10 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent-rust px-5 py-3 text-sm font-semibold text-stage transition hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
             {loading ? "Weighing them up…" : missing.length > 0 ? `${missing.length} more to answer` : "Which one suits me?"}
@@ -318,6 +325,13 @@ export default function DecideFlow() {
             setStage("ask");
             scrollTop();
           }}
+          onAddSuggestion={(id) => {
+            trackEvent("decide_suggestion_added", { car_id: id });
+            const ids = picked.includes(id) ? picked : [...picked, id];
+            setPicked(ids);
+            void run(ids);
+          }}
+          adding={loading}
           onRestart={() => {
             setPicked([]);
             setAnswers({});
@@ -381,8 +395,21 @@ const RANK_LINE: Record<Strength, (w: string) => string> = {
   tie: (w) => `Level with the ${w} for you`,
 };
 
-function ResultView({ result, onEdit, onRestart }: { result: DecideResult; onEdit: () => void; onRestart: () => void }) {
+function ResultView({
+  result,
+  onEdit,
+  onRestart,
+  onAddSuggestion,
+  adding,
+}: {
+  result: DecideResult;
+  onEdit: () => void;
+  onRestart: () => void;
+  onAddSuggestion: (carId: string) => void;
+  adding: boolean;
+}) {
   const { cars, not_fit, verdict } = result;
+  const pickedCount = cars.length + not_fit.length;
   const byId = new Map(cars.map((c) => [c.car_id, c]));
   const winner = cars[0];
   const [otherId, setOtherId] = useState<string | undefined>(verdict?.runner_up_id);
@@ -411,11 +438,15 @@ function ResultView({ result, onEdit, onRestart }: { result: DecideResult; onEdi
       ) : winner ? (
         <div className="rounded-[14px] bg-stage px-5 py-6 text-white sm:px-7">
           <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Our verdict for you</p>
-          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Only the {winner.model} fits what you need.</h2>
+          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+            {pickedCount === 1 ? `Here's how the ${winner.model} fits you.` : `Only the ${winner.model} fits what you need.`}
+          </h2>
         </div>
       ) : (
         <div className="rounded-[14px] border border-border bg-paper-raised px-5 py-6">
-          <h2 className="font-display text-xl font-bold text-ink">None of these fit what you told us.</h2>
+          <h2 className="font-display text-xl font-bold text-ink">
+            {pickedCount === 1 ? "That car doesn't fit what you told us." : "None of these fit what you told us."}
+          </h2>
           <p className="mt-1 text-sm text-ink-soft">See why below, or let Find my car suggest cars that do.</p>
         </div>
       )}
@@ -493,6 +524,10 @@ function ResultView({ result, onEdit, onRestart }: { result: DecideResult; onEdi
         ))}
       </div>
 
+      {result.suggestion && (
+        <SuggestionCard suggestion={result.suggestion} onAdd={onAddSuggestion} adding={adding} />
+      )}
+
       {result.compare_links.length > 0 && (
         <p className="mt-6 text-sm text-ink-soft">
           Want the full head-to-head?{" "}
@@ -515,7 +550,7 @@ function ResultView({ result, onEdit, onRestart }: { result: DecideResult; onEdi
           Compare other cars
         </button>
         <Link
-          href="/questionnaire/core-requirements"
+          href="/questionnaire/core-requirements?start=zero"
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-rust px-5 py-3 text-sm font-semibold text-stage transition hover:brightness-105"
         >
           Not sure about any of them? Find my car <ArrowRight className="h-4 w-4" />
@@ -620,6 +655,76 @@ function CarCard({ car, slug }: { car: DecideCar; slug?: string }) {
           Full {car.model} review
         </Link>
       )}
+    </div>
+  );
+}
+
+/** "One more worth a look": a car the buyer didn't list that clearly suits
+ * their answers better than their best pick (or fits when none of theirs do).
+ * Shown after their own results, never in place of them. */
+function SuggestionCard({
+  suggestion: s,
+  onAdd,
+  adding,
+}: {
+  suggestion: DecideSuggestion;
+  onAdd: (carId: string) => void;
+  adding: boolean;
+}) {
+  const lines = s.ahead.length > 0 ? s.ahead : null;
+  return (
+    <div className="mt-8 rounded-[14px] border-2 border-accent-rust/40 bg-wash p-5 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-wide text-accent-rust">One more worth a look, if you&rsquo;re open to it</p>
+      <h3 className="mt-1 font-display text-xl font-bold text-ink">{s.name}</h3>
+      <p className="mt-0.5 text-xs text-ink-faint">
+        Best version for you: {s.variant_id} · {s.fuel}
+        {s.transmission ? ` ${s.transmission.toLowerCase()}` : ""} · {formatOnRoad(s.price_on_road, "New Delhi", "delhi")}
+      </p>
+      <p className="mt-3 text-sm leading-relaxed text-ink">
+        {s.kind === "better" && s.beats_model
+          ? `It wasn't on your list, but for the way you drive and what you care about, reviews rate it clearly ahead of the ${s.beats_model}.`
+          : "It wasn't on your list, but it fits everything you told us."}
+      </p>
+      {lines ? (
+        <ul className="mt-3 space-y-1.5 text-sm text-ink-soft">
+          {lines.map((a) => (
+            <li key={a.facet}>
+              <span className="font-medium text-ink">{a.label}</span> · {s.model}: <span className="text-ink">{a.winner_verdict}</span> ·{" "}
+              {s.beats_model}: {a.other_verdict}
+              {a.matters_to_you && <span className="ml-1.5 whitespace-nowrap rounded bg-paper-raised px-1.5 py-0.5 text-xs font-semibold text-accent-rust">Matters to you</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        s.strengths.length > 0 && (
+          <ul className="mt-3 space-y-1 text-sm text-ink-soft">
+            {s.strengths.map((x) => (
+              <li key={x.facet}>
+                <span className="font-medium text-ink">{x.label}:</span> {x.verdict}
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <button
+          type="button"
+          disabled={adding}
+          onClick={() => onAdd(s.car_id)}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent-rust px-5 py-3 text-sm font-semibold text-stage transition hover:brightness-105 active:scale-[0.98] disabled:opacity-50"
+        >
+          {adding ? "Adding it…" : `Add the ${s.model} to my comparison`} {!adding && <Plus className="h-4 w-4" />}
+        </button>
+        {s.slug && (
+          <Link
+            href={`/cars/${s.slug}`}
+            onClick={() => trackEvent("decide_suggestion_review_opened", { car_id: s.car_id })}
+            className="text-sm font-medium text-accent-rust underline underline-offset-2"
+          >
+            Read the full {s.model} review
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

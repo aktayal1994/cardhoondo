@@ -4,6 +4,8 @@ import {
   commuteFuelNudgeMultiplier,
   evRangeMultiplier,
   parkingPenaltyMultiplier,
+  carFamilyOf,
+  onePerFamily,
   passesStructuralFilters,
   rearRoomMultiplier,
   recommend,
@@ -20,7 +22,8 @@ import { carDisplayName, carIdToSlug } from "../cars/featured";
 import { facetLabel } from "../cars/labels";
 import { fuelLabel } from "../cars/format";
 import { verdictPhrase } from "../verdict";
-import type { DecideArea, DecideCar, DecideNotFit, DecideResult } from "./types";
+import BODY_STYLES from "../cars/bodyStyles.json";
+import type { DecideArea, DecideAreaVerdict, DecideCar, DecideNotFit, DecideResult, DecideSuggestion } from "./types";
 
 /**
  * "Decide between": the buyer already has 2-3 cars in mind and answers how
@@ -30,7 +33,9 @@ import type { DecideArea, DecideCar, DecideNotFit, DecideResult } from "./types"
  * person. Every sentence is built from the numbers; no AI text.
  */
 
-export const DECIDE_MIN_CARS = 2;
+/** One car is enough since Dec 2026: "I have cars in mind" in Find my car
+ * lands here, and a single car still gets its fit plus a suggestion. */
+export const DECIDE_MIN_CARS = 1;
 /** No real cap for the buyer; this only stops a request naming more cars than the catalog holds. */
 export const DECIDE_MAX_CARS = 100;
 
@@ -44,6 +49,11 @@ const MATTERS_WEIGHT = 1.5;
 /** A soft adjustment worth telling the buyer about. */
 const NOTABLE_MULT = 0.97;
 const QUOTE_MAX = 180;
+/** An unpicked car is suggested only if it beats the buyer's best pick by
+ * at least this share of that pick's score (in the same full-pool ranking),
+ * so we never push a car for a rounding-error difference. */
+const SUGGEST_SHARE = 0.08;
+const BODY_OF = BODY_STYLES as Record<string, string>;
 
 function spec(variant: CatalogVariant, section: string, key: string): number | null {
   const text = String((variant.spec_sections?.[section] as Record<string, unknown> | undefined)?.[key] ?? "");
@@ -228,11 +238,20 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
   const ranked = out.all_ranked_cars;
   const breakdowns = new Map(ranked.map((c) => [c.car_id, breakdownOf(c)]));
 
+  const asVerdict = (x: ScoreBreakdownItem): DecideAreaVerdict => ({
+    facet: x.facet,
+    label: facetLabel(x.facet),
+    verdict: verdictPhrase(x.score),
+    claims: x.claim_count,
+  });
+  const strengthsOf = (bd: ScoreBreakdownItem[]) =>
+    [...bd].sort((a, b) => b.contribution - a.contribution).filter((x) => x.score >= 0.2).slice(0, 3);
+
   const cars: DecideCar[] = ranked.map((c, i) => {
     const v = variantByKey.get(`${c.car_id}::${c.variant_id}`)!;
     const bd = breakdowns.get(c.car_id)!;
     const byPull = [...bd].sort((a, b) => b.contribution - a.contribution);
-    const best = byPull.filter((x) => x.score >= 0.2).slice(0, 3);
+    const best = strengthsOf(bd);
     const worst = [...byPull].reverse().filter((x) => x.score <= -0.2).slice(0, 2);
     return {
       car_id: c.car_id,
@@ -245,8 +264,8 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
       price_on_road: c.price_on_road,
       score: c.composite_score,
       facets_with_data: c.facets_with_data,
-      strengths: best.map((x) => ({ facet: x.facet, label: facetLabel(x.facet), verdict: verdictPhrase(x.score), claims: x.claim_count })),
-      weaknesses: worst.map((x) => ({ facet: x.facet, label: facetLabel(x.facet), verdict: verdictPhrase(x.score), claims: x.claim_count })),
+      strengths: best.map(asVerdict),
+      weaknesses: worst.map(asVerdict),
       adjustments: adjustmentLines(v, answers, c.car_model),
     };
   });
@@ -282,6 +301,56 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
     verdict = { winner_id: w.car_id, runner_up_id: others[0].car_id, matchups };
   }
 
+  // One car from outside their list, if it clearly suits them better. Ranked
+  // against the whole catalog of the same body shapes they picked (someone
+  // weighing two SUVs is not shown an MPV), with the same answers. Their
+  // best pick is measured inside this same ranking, since spec scores are
+  // relative to the cars being ranked.
+  let suggestion: DecideSuggestion | undefined;
+  const bodies = new Set(carIds.map((id) => BODY_OF[id]).filter(Boolean));
+  // No fuel answer: stay within the fuels their own cars come in, so a petrol
+  // Creta-vs-Seltos buyer is not pointed at an EV out of the blue.
+  const fuelAnswer = Array.isArray(answers.q_fuel) ? answers.q_fuel : answers.q_fuel ? [answers.q_fuel] : [];
+  const pickedFuels =
+    fuelAnswer.length === 0 || fuelAnswer.includes("No preference")
+      ? new Set(data.catalogVariants.filter((v) => picked.has(v.car_id)).map((v) => v.fuel_type))
+      : null;
+  const pickedSeats = data.catalogVariants
+    .filter((v) => picked.has(v.car_id) && v.seating_capacity != null)
+    .map((v) => Number(v.seating_capacity));
+  const maxSeats = pickedSeats.length ? Math.max(...pickedSeats) : null;
+  const shownPrices = cars.map((c) => c.price_on_road).filter((p): p is number => p != null);
+  const priceCap = shownPrices.length ? Math.max(...shownPrices) * 1.1 : null;
+  const poolVariants = data.catalogVariants
+    .filter((v) => bodies.size === 0 || bodies.has(BODY_OF[v.car_id]))
+    .filter((v) => !pickedFuels || pickedFuels.has(v.fuel_type))
+    // Never bigger than their biggest pick: weighing two 5-seaters is not a
+    // reason to be shown a 7-seater (a real complaint, Nov 2026).
+    .filter((v) => maxSeats == null || v.seating_capacity == null || Number(v.seating_capacity) <= maxSeats)
+    // Not a big step up in price either: at most 10% over the dearest version
+    // we picked for them (the slider starts wide, so the budget alone let a
+    // ₹19 lakh car through for a ₹14 lakh Venue-vs-Sonet buyer).
+    .filter((v) => priceCap == null || (v.on_road_price ?? v.ex_showroom_price ?? Infinity) <= priceCap)
+    .map((v) => ({ ...v, price_city: "New Delhi", price_basis: "delhi" as const }));
+  const pool = recommend({
+    answers,
+    weights,
+    topN: 3,
+    catalogVariants: poolVariants,
+    facetScoresByCar: data.facetScoresByCar,
+    brandFacetScoresByBrand: data.brandFacetScoresByBrand,
+  }).all_ranked_cars;
+  const pickedFamilies = new Set(carIds.map(carFamilyOf));
+  const outsider = onePerFamily(pool).find((c) => !pickedFamilies.has(carFamilyOf(c.car_id)));
+  const bestPicked = pool.find((c) => picked.has(c.car_id));
+  const kind: DecideSuggestion["kind"] | null = !outsider
+    ? null
+    : cars.length === 0
+      ? "fits"
+      : bestPicked && outsider.composite_score >= bestPicked.composite_score * (1 + SUGGEST_SHARE)
+        ? "better"
+        : null;
+
   // Links to the pages that already exist for these cars.
   const [published, summaries] = await Promise.all([
     fetchPublishedComparisons().catch(() => []),
@@ -289,6 +358,26 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
   ]);
   const publishedSlugs = new Set(published.map((p) => p.slug));
   const pageIds = new Set(summaries.map((s) => s.carId));
+
+  if (outsider && kind) {
+    const v = poolVariants.find((x) => x.car_id === outsider.car_id && x.variant_id === outsider.variant_id)!;
+    const bd = breakdownOf(outsider);
+    suggestion = {
+      car_id: outsider.car_id,
+      name: carDisplayName(v.brand, v.car_model),
+      model: v.car_model,
+      variant_id: outsider.variant_id,
+      fuel: fuelLabel(v.fuel_type ?? ""),
+      transmission: transmissionOf(v),
+      price_on_road: outsider.price_on_road,
+      ...(pageIds.has(outsider.car_id) ? { slug: carIdToSlug(outsider.car_id) } : {}),
+      kind,
+      ...(kind === "better" && bestPicked
+        ? { beats_model: bestPicked.car_model, ahead: areasFor(bd, breakdownOf(bestPicked), weights).ahead.slice(0, 3) }
+        : { ahead: [] }),
+      strengths: strengthsOf(bd).map(asVerdict),
+    };
+  }
   const compareLinks: { slug: string; a: string; b: string }[] = [];
   for (let i = 0; i < carIds.length; i++) {
     for (let j = i + 1; j < carIds.length; j++) {
@@ -305,5 +394,6 @@ export async function runDecision(carIds: string[], answers: QuestionnaireAnswer
     verdict,
     car_pages: Object.fromEntries(carIds.filter((id) => pageIds.has(id)).map((id) => [id, carIdToSlug(id)])),
     compare_links: compareLinks,
+    ...(suggestion ? { suggestion } : {}),
   };
 }

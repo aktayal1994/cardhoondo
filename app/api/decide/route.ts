@@ -6,7 +6,7 @@ import { DECIDE_QUESTION_IDS } from "../../../lib/decide/types";
 import { BUDGET_SLIDER_MIN, BUDGET_SLIDER_TOP } from "../../../lib/scoring/recommend";
 
 /**
- * POST /api/decide -- rank 2-3 cars the buyer already has in mind against
+ * POST /api/decide -- rank the cars (one or more) the buyer already has in mind against
  * how they drive. Body: { car_ids: string[], answers: {question_id: value} }.
  * Nothing is stored and no personal details are asked: it is a pure
  * calculation over public review data.
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const ids = Array.isArray(body.car_ids) ? body.car_ids : [];
   const carIds = Array.from(new Set(ids.filter((x): x is string => typeof x === "string" && /^[a-z0-9_]{2,60}$/.test(x))));
   if (carIds.length < DECIDE_MIN_CARS || carIds.length > DECIDE_MAX_CARS || carIds.length !== ids.length) {
-    return NextResponse.json({ error: `Pick ${DECIDE_MIN_CARS} or ${DECIDE_MAX_CARS} different cars.` }, { status: 400 });
+    return NextResponse.json({ error: "Pick at least one car." }, { status: 400 });
   }
 
   const raw = (body.answers && typeof body.answers === "object" ? body.answers : {}) as Record<string, unknown>;

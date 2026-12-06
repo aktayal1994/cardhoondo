@@ -656,3 +656,10 @@ Search Console (last 7 days to 2 Dec): problems pages rank 5-7 but get 0.5-2% CT
 ## 2026-12-06: one car per family in shortlist and guides
 
 Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hector/Hector Plus, Thar/Thar Roxx) are separate car_ids, so both could take shortlist slots. `onePerFamily()` in `lib/scoring/recommend.ts` keeps the best-ranked member; hiding a car also blocks its sibling. Guides use it too (cache key ranked-guide-v5). Compare my cars unaffected (uses all_ranked_cars). Found from a real user who got Venue + Venue N Line on 1 Dec.
+
+## 2026-12-06: Find my car asks "cars in mind?" first; one more worth a look
+
+- `/questionnaire/core-requirements` opens on `FindStartChoice` for a fresh start: "Yes, I have a few in mind" goes to `/decide?from=find`; "No, start from zero" shows the questionnaire. Skipped when answers exist or with `?start=zero` (used by /decide links, so no loop).
+- `/decide` accepts one car (`DECIDE_MIN_CARS = 1`).
+- `runDecision` adds `suggestion`: the best car outside the picked list (same body types, fuels the picked cars come in unless a fuel was chosen, seats no more than the biggest pick, price at most 10% over the dearest version shown, one per family) when it beats the best pick by 8%+ in the same full-pool ranking, or the best fit when none of theirs fit. Card with "Add to my comparison" (re-runs with it) and review link.
+- GA: `find_start_cars_in_mind`, `find_start_from_zero`, `decide_suggestion_shown`, `decide_suggestion_added`, `decide_suggestion_review_opened`.

@@ -67,6 +67,30 @@ export interface DecideResult {
   /** car_id -> /cars/<slug> for cars with a published review page. */
   car_pages: Record<string, string>;
   compare_links: { slug: string; a: string; b: string }[];
+  /** One car the buyer did NOT pick that clearly suits their answers better
+   * than their best pick (or the best fit when none of theirs fit). Absent
+   * when their own pick is already as good as anything of the same shape. */
+  suggestion?: DecideSuggestion;
+}
+
+export interface DecideSuggestion {
+  car_id: string;
+  name: string;
+  model: string;
+  variant_id: string;
+  fuel: string;
+  transmission: string;
+  price_on_road: number | null;
+  /** /cars/<slug>, when the car has a review page. */
+  slug?: string;
+  /** "better": beats `beats_model` by a clear margin. "fits": none of the
+   * buyer's cars fit, and this is the best one that does. */
+  kind: "better" | "fits";
+  beats_model?: string;
+  /** Where reviews rate it ahead of the buyer's best pick (empty for "fits"). */
+  ahead: DecideArea[];
+  /** Its best-rated areas, for the "fits" case and as a fallback. */
+  strengths: DecideAreaVerdict[];
 }
 
 /** The questions "Decide between" asks, in order (ids from lib/questions.ts). */
