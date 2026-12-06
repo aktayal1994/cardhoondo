@@ -684,6 +684,41 @@ export interface RecommendCandidate {
  * /api/recommend/hide, and is a hard veto like q_brand_avoid. */
 export const HIDDEN_CARS_KEY = "q_hidden_cars";
 
+/** Catalog entries that a buyer sees as one car in two versions (a sportier
+ * trim, a longer body). They are separate car_ids because CarDekho lists them
+ * separately, but two of them in one shortlist reads as a duplicate (found 6
+ * Dec 2026: a real user got Venue and Venue N Line side by side). Only the
+ * Find my car shortlist and the guides keep one per family; Compare my cars
+ * ranks whatever the user picked. Electric versions are NOT grouped: petrol
+ * vs EV is a real choice. Add a pair here when a new sibling is catalogued. */
+const CAR_FAMILIES: string[][] = [
+  ["hyundai_venue", "hyundai_venue_n_line"],
+  ["kia_carens", "kia_carens_clavis"],
+  ["force_gurkha", "force_gurkha_5_door"],
+  ["mahindra_bolero_neo", "mahindra_bolero_neo_plus"],
+  ["mg_hector", "mg_hector_plus"],
+  ["mahindra_thar", "mahindra_thar_roxx"],
+];
+const FAMILY_OF = new Map<string, string>(CAR_FAMILIES.flatMap((f) => f.map((id) => [id, f[0]] as [string, string])));
+export function carFamilyOf(carId: string): string {
+  return FAMILY_OF.get(carId) ?? carId;
+}
+
+/** Keeps only the best-ranked car of each family, in rank order. Families in
+ * `blocked` (e.g. of cars the user hid) are dropped entirely, so hiding the
+ * Venue does not just bring the Venue N Line in its place. */
+export function onePerFamily<T extends { car_id: string }>(ranked: T[], blocked: Iterable<string> = []): T[] {
+  const seen = new Set(Array.from(blocked, carFamilyOf));
+  const out: T[] = [];
+  for (const c of ranked) {
+    const fam = carFamilyOf(c.car_id);
+    if (seen.has(fam)) continue;
+    seen.add(fam);
+    out.push(c);
+  }
+  return out;
+}
+
 export interface HiddenCar {
   car_id: string;
   brand: string;
@@ -872,7 +907,7 @@ function recommendStrict(input: RecommendInput): RecommendOutput {
   );
 
   return {
-    shortlist: ranked.slice(0, topN),
+    shortlist: onePerFamily(ranked, hiddenIds).slice(0, topN),
     all_ranked_cars: ranked,
     cars_skipped_no_review_data: noReviewData,
     variants_considered_after_filters: candidates.length,

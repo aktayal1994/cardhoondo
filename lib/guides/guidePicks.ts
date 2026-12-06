@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { runRecommendation, runRecommendations } from "../scoring/runRecommendation";
-import type { RecommendCandidate } from "../scoring/recommend";
+import { onePerFamily, type RecommendCandidate } from "../scoring/recommend";
 import type { QuestionnaireAnswers } from "../scoring/questionnaireWeights";
 import { fetchCarPageData, fetchFeaturedCarSummaries, type CarPageData } from "../data/fetchCarPage";
 import { carDisplayName, isPublishable } from "../cars/featured";
@@ -42,8 +42,7 @@ function fetchRanking(guide: RankedGuide): Promise<RankedCar[]> {
   return unstable_cache(
     async (): Promise<RankedCar[]> => {
       const result = await runRecommendation(answers, guide.bodies ? RANKED_FETCHED_BODY : RANKED_FETCHED);
-      return result.all_ranked_cars
-        .filter((c) => fitsBody(guide, c.car_id))
+      return onePerFamily(result.all_ranked_cars.filter((c) => fitsBody(guide, c.car_id)))
         .slice(0, RANKED_FETCHED)
         .map((c) => ({
         car_id: c.car_id,
@@ -53,7 +52,7 @@ function fetchRanking(guide: RankedGuide): Promise<RankedCar[]> {
         price_basis: c.price_basis,
       }));
     },
-    ["ranked-guide-v4", guide.slug, JSON.stringify(answers), (guide.bodies ?? []).join(",")],
+    ["ranked-guide-v5", guide.slug, JSON.stringify(answers), (guide.bodies ?? []).join(",")],
     { revalidate: 86400, tags: ["car-pages"] },
   )();
 }

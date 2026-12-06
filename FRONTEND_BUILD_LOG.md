@@ -652,3 +652,7 @@ Founder-led rework of the questions (decisions: docs/questionnaire_v4_decisions.
 ## 2026-12-05: problems and mileage page titles rewritten for click rate
 
 Search Console (last 7 days to 2 Dec): problems pages rank 5-7 but get 0.5-2% CTR; Fronx mileage had 1,068 impressions at 0.5%. Titles now lead with the short model name and use the words people search with ("Fronx Problems & Disadvantages: 104 Real Complaints (2026)", "Fronx Mileage (2026): Real-World City & Highway Reports"). Only `lib/cars/seo.ts` changed. Verified all 101 live problems/mileage titles are 60 characters or less.
+
+## 2026-12-06: one car per family in shortlist and guides
+
+Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hector/Hector Plus, Thar/Thar Roxx) are separate car_ids, so both could take shortlist slots. `onePerFamily()` in `lib/scoring/recommend.ts` keeps the best-ranked member; hiding a car also blocks its sibling. Guides use it too (cache key ranked-guide-v5). Compare my cars unaffected (uses all_ranked_cars). Found from a real user who got Venue + Venue N Line on 1 Dec.
