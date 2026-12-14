@@ -676,3 +676,10 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Feedback card copy no longer uses em dashes.
 - DB change applied to production first (additive: `decide_runs.entry`, `decide_feedback`, RLS on, service role only). Privacy policy already covers answers, results and feedback; no change.
 - Verified live: car page button carries `via=car_page`; ran Punch/Exter/Swift, tapped "Not quite right" and added a note; run and feedback rows were stored correctly, then deleted.
+
+## 2026-12-14 (late): 44 mileage pages unblocked, content gap tracker
+
+- `lib/data/fetchCarTopics.ts`: the mileage page now keeps its own "already shown" list (like reliability). It used to share one with the problems and pros pages, which are built first, so it lost the remarks they had used and fell below its bar (5 remarks from 3 reviews). Cache keys bumped (`car-topics-v6`, `car-topic-availability-v7`).
+- Result, verified live: mileage pages 23 to 67, sitemap 579 to 623 URLs; Sierra EV, Scorpio N, Grand Vitara, Tiago, Baleno, Fronx mileage pages return 200 and the car pages link to them.
+- New `scripts/content_gap_tracker.mjs`: per car, which owner-topic pages are missing, how far the reviews are from each bar, ranked by Search Console demand. Writes `docs/seo/content_gaps_<date>.md` in the working folder.
+- Not shipped: 204 Hyundai Creta remarks still have no own-words rewrite; `paraphrase_quotes.ts` failed because the Gemini prepaid credits are used up (HTTP 402). The same outage means no Find my car result has had its written summary since 29 Nov.

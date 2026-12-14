@@ -108,7 +108,7 @@ const CAR_DATA_TTL_SECONDS = 86400;
 
 export const fetchCarTopics = unstable_cache(
   (carId: string): Promise<CarTopics | null> => loadCarTopics(carId),
-  ["car-topics-v5"],
+  ["car-topics-v6"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -123,7 +123,7 @@ export const fetchTopicAvailability = unstable_cache(
     }
     return out;
   },
-  ["car-topic-availability-v6"],
+  ["car-topic-availability-v7"],
   { revalidate: CAR_DATA_TTL_SECONDS, tags: ["car-pages"] },
 );
 
@@ -245,13 +245,16 @@ async function loadCarTopics(carId: string): Promise<CarTopics | null> {
         Number(b.source_type === "ownership") - Number(a.source_type === "ownership") ||
         String(b.published_at ?? "").localeCompare(String(a.published_at ?? "")),
     );
+  // Its own "already shown" list, like reliability: sharing problems/pros' list
+  // starved it of the remarks those pages had already used (44 cars stuck below
+  // the bar until 14 Dec 2026).
+  const mileageSeen = new Set<string>();
   const groups = new Map<string, (TopicQuote & { facet: string })[]>();
   const mileageSources = new Set<string>();
   let ownerCount = 0;
   for (const c of mileageRows) {
-    const q = toQuote(c);
+    const q = toQuote(c, mileageSeen);
     if (!q) continue;
-    seen.add(q.text);
     const fuel = fuelOf(c.powertrain_id, carId);
     (groups.get(fuel) ?? groups.set(fuel, []).get(fuel)!).push({ ...q, facet: c.facet });
     mileageSources.add(String(c.video_id ?? c.post_id ?? ""));
