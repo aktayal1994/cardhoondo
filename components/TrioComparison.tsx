@@ -106,6 +106,7 @@ export default function TrioComparison({
           sub="The page below says what reviewers think. Answer 8 quick questions about how you drive and we'll rank these three for you."
           carIds={cars.map((c) => c.carId)}
           button="Rank these for me"
+          via="trio_page"
         />
 
         <p className="mt-6 text-lg leading-relaxed text-ink-soft">
@@ -210,7 +211,7 @@ export default function TrioComparison({
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
-              href={`/decide?cars=${cars.map((c) => c.carId).join(",")}`}
+              href={`/decide?cars=${cars.map((c) => c.carId).join(",")}&via=trio_page`}
               className="inline-flex items-center gap-2 rounded-lg bg-accent-rust px-6 py-3 text-sm font-semibold text-stage shadow-sm transition hover:brightness-105 active:scale-[0.98]"
             >
               Rank these three for me <ArrowRight className="h-4 w-4" />

@@ -231,6 +231,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
           }
           carIds={[car.carId, ...rivals.slice(0, 2).map((r) => r.carId)]}
           button="Check if it suits me"
+          via="car_worth_buying"
         />
 
         <Section title={`What owners love about the ${model}`}>

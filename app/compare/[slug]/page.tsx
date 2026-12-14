@@ -170,6 +170,7 @@ export default async function ComparisonPage({ params }: Params) {
           sub="The page below says what reviewers think. Answer 8 quick questions about how you drive and we'll tell you which fits you better."
           carIds={[a.carId, b.carId]}
           button="See which suits me"
+          via="compare_page"
         />
 
         <p className="mt-6 text-lg leading-relaxed text-ink-soft">

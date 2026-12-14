@@ -188,6 +188,7 @@ export default function CarTopicPage({
             }
             carIds={[car.carId, ...rivals.slice(0, 2).map((r) => r.carId)]}
             button="Check if it suits me"
+            via={`car_${kind}`}
           />
         ) : (
           <p className="mt-6 rounded-2xl border border-accent-rust/40 px-5 py-4 text-ink-soft">
@@ -285,7 +286,7 @@ export default function CarTopicPage({
             </Link>
             {car.onSale && (
               <Link
-                href={`/decide?cars=${car.carId}`}
+                href={`/decide?cars=${car.carId}&via=car_${kind}`}
                 className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
               >
                 Compare the {model} with other cars

@@ -16,6 +16,7 @@ export default function DecideCta({
   sub,
   carIds,
   button,
+  via,
   rivals = [],
 }: {
   /** Thought-bubble text over the photo, e.g. "Baleno or Swift?". */
@@ -25,10 +26,13 @@ export default function DecideCta({
   /** Cars to pre-pick on /decide. */
   carIds: string[];
   button: string;
+  /** Which page this sits on, stored with the run as `entry`
+   * (e.g. "car_page", "car_problems", "compare_page"). */
+  via: string;
   /** One-tap matchups: pre-picks these cars alongside carIds. */
   rivals?: { carId: string; model: string }[];
 }) {
-  const href = (ids: string[]) => `/decide?cars=${ids.join(",")}`;
+  const href = (ids: string[]) => `/decide?cars=${ids.join(",")}&via=${via}`;
   return (
     <aside className="bg-stage mt-6 overflow-hidden rounded-[14px] shadow-[0_8px_28px_rgba(30,68,112,0.18)] sm:flex">
       <div className="relative aspect-[16/9] sm:aspect-auto sm:w-[44%] sm:shrink-0">

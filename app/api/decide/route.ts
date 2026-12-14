@@ -11,7 +11,9 @@ import { isAcceptedNoticeVersion } from "../../../lib/consent";
 /**
  * POST /api/decide -- rank the cars (one or more) the buyer already has in mind against
  * how they drive. Body: { car_ids: string[], answers: {question_id: value} }.
- * Standalone /decide sends no personal details and nothing is stored.
+ * Standalone /decide sends no personal details; since 14 Dec 2026 its runs
+ * are still stored in decide_runs, anonymously (respondent_id null), with
+ * `entry` saying where the run started, so its use and feedback can be read.
  *
  * The "I have cars in mind" path of Find my car (Dec 2026) also sends
  * name, pincode, phone_number and consent_notice_version, exactly as
@@ -29,6 +31,7 @@ export async function POST(request: Request) {
     phone_number?: unknown;
     consent_notice_version?: unknown;
     utm?: unknown;
+    entry?: unknown;
   };
   try {
     body = await request.json();
@@ -84,9 +87,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const supabase = hasContact ? getSupabaseServerClient() : null;
+    const supabase = getSupabaseServerClient();
     let respondentId: string | null = null;
-    if (supabase) {
+    if (hasContact) {
       const { data: respondent, error: respondentErr } = await supabase
         .from("respondents")
         .upsert({ phone_number: phone, name, pincode, last_seen_at: new Date().toISOString() }, { onConflict: "phone_number" })
@@ -106,8 +109,11 @@ export async function POST(request: Request) {
 
     const result = await runDecision(carIds, answers, { pincode: hasContact ? pincode : null });
 
-    if (supabase) {
-      const { error: runErr } = await supabase.from("decide_runs").insert({
+    // Every run is stored: with the respondent on the cars-in-mind path,
+    // anonymously otherwise. Its id lets the result page attach feedback.
+    let runId: string | null = null;
+    {
+      const { data: run, error: runErr } = await supabase.from("decide_runs").insert({
         respondent_id: respondentId,
         car_ids: carIds,
         answers,
@@ -116,11 +122,13 @@ export async function POST(request: Request) {
         suggestion_car_id: result.suggestion?.car_id ?? null,
         price_city: result.price_city,
         utm: cleanUtm(body.utm),
-      });
+        entry: hasContact ? "find_my_car" : cleanEntry(body.entry),
+      }).select("id").single();
       // The buyer still gets their answer if only this log write fails.
       if (runErr) console.error("decide_runs insert failed:", runErr.message);
+      else runId = run.id;
     }
-    return NextResponse.json(result);
+    return NextResponse.json({ ...result, run_id: runId });
   } catch (e) {
     console.error("decide failed:", (e as Error).message);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
@@ -129,6 +137,11 @@ export async function POST(request: Request) {
 
 function bad(id: string) {
   return NextResponse.json({ error: `Invalid answer for ${id}.` }, { status: 400 });
+}
+
+/** Where an anonymous run started: a short page-kind label, else "direct". */
+function cleanEntry(raw: unknown): string {
+  return typeof raw === "string" && /^[a-z_]{2,30}$/.test(raw) ? raw : "direct";
 }
 
 /** Keep only the five known campaign labels, as short strings (as /api/recommend). */

@@ -669,3 +669,10 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - `/decide?from=find` shows `IntroStep` (eventPrefix `decide_intro`) after the questions; `/api/decide` takes name/pincode/phone_number/consent_notice_version (all or none; consent required), upserts `respondents`, records consent source `decide`, prices for the pincode city (`loadCityPrices`/`priceForCity` now exported), and stores the run in new table `decide_runs` (DDL in supabase/schema.sql, applied 6 Dec). Standalone /decide stays anonymous and unstored.
 - Prices on /decide show their city; header says "No phone number needed" only off the find path.
 - GA: `decide_intro_shown`, `decide_intro_{name,pincode,phone}_started`, `decide_intro_blocked`, `decide_intro_submitted`.
+
+## 14 Dec 2026 — Compare my cars: every run stored, plus feedback
+- `/api/decide` now stores every run in `decide_runs`, not only the cars-in-mind path. Anonymous runs have no contact details (`respondent_id` null) and an `entry` column saying where they started: the "Is the X right for me?" buttons on car, problems/pros/mileage, reliability, worth-buying, head-to-head and three-way pages pass `?via=<page kind>`; anything else is `direct`; the cars-in-mind path is `find_my_car`. Returns `run_id`.
+- Results end with "Does this verdict feel right for you?" (the same three reactions and optional note as Find my car), saved via new `/api/decide/feedback` into new table `decide_feedback` (rate limit 20/min). GA events `feedback_decide_reaction`, `feedback_decide_comment`.
+- Feedback card copy no longer uses em dashes.
+- DB change applied to production first (additive: `decide_runs.entry`, `decide_feedback`, RLS on, service role only). Privacy policy already covers answers, results and feedback; no change.
+- Verified live: car page button carries `via=car_page`; ran Punch/Exter/Swift, tapped "Not quite right" and added a note; run and feedback rows were stored correctly, then deleted.

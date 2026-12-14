@@ -17,6 +17,7 @@ import { loadQuestionnaireState, saveIntro } from "../lib/questionnaireStore";
 import { readUtm } from "../lib/utm";
 import { useMe } from "../lib/auth/useMe";
 import { BUDGET_SLIDER_MIN, BUDGET_SLIDER_TOP } from "../lib/scoring/recommend";
+import FeedbackPrompt from "./FeedbackPrompt";
 import { DECIDE_QUESTION_IDS, type DecideArea, type DecideCar, type DecideResult, type DecideSuggestion } from "../lib/decide/types";
 
 /** One is enough: a single car still gets its fit and, if one suits the
@@ -89,6 +90,9 @@ export default function DecideFlow() {
   // name, pincode and phone before the result, like the questionnaire does.
   // Standalone Compare my cars stays anonymous.
   const [fromFind] = useState(() => params.get("from") === "find");
+  // Where an anonymous run started ("Is the X right for me?" buttons pass
+  // ?via=<page kind>); kept from first load, since the URL is rewritten.
+  const [entry] = useState(() => params.get("via") ?? "direct");
   const [contact, setContact] = useState<IntroValues | null>(null);
   const [stageBeforeContact, setStageBeforeContact] = useState(false);
   const [initialContact, setInitialContact] = useState<IntroValues | undefined>(undefined);
@@ -212,7 +216,7 @@ export default function DecideFlow() {
                 consent_notice_version: who.consent_notice_version,
                 utm: readUtm(),
               }
-            : {}),
+            : { entry }),
         }),
       });
       const json = await res.json();
@@ -611,6 +615,8 @@ function ResultView({
       {result.suggestion && (
         <SuggestionCard suggestion={result.suggestion} onAdd={onAddSuggestion} adding={adding} />
       )}
+
+      {result.run_id && <FeedbackPrompt key={result.run_id} decideRunId={result.run_id} variant="decide" />}
 
       {result.compare_links.length > 0 && (
         <p className="mt-6 text-sm text-ink-soft">

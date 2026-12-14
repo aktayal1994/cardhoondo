@@ -143,6 +143,7 @@ export default async function CarPage({ params }: Params) {
             }
             carIds={[data.carId, ...comparisons.slice(0, 2).map((c) => (c.a.carId === data.carId ? c.b : c.a).carId)]}
             button="Check if it suits me"
+            via="car_page"
           />
         )}
 

@@ -12,13 +12,17 @@ const REACTIONS: { value: Reaction; label: string }[] = [
 ];
 
 interface FeedbackPromptProps {
-  recommendationResultId: string;
+  /** Find my car results: the stored recommendation. */
+  recommendationResultId?: string;
+  /** Compare my cars results (/decide): the stored run. Sends to
+   * /api/decide/feedback instead (table decide_feedback). */
+  decideRunId?: string;
   /** Set when this prompt is asking about one specific car's evidence
    * (the drill-down) rather than the whole shortlist -- stored alongside
    * the reaction so the two contexts can be told apart in the data later. */
   carId?: string;
   /** Swaps the headline copy for the evidence-drilldown context. */
-  variant?: "shortlist" | "evidence";
+  variant?: "shortlist" | "evidence" | "decide";
 }
 
 /**
@@ -35,7 +39,8 @@ interface FeedbackPromptProps {
  * already created (see app/api/feedback/route.ts), it never blocks the
  * reaction itself from being recorded.
  */
-export default function FeedbackPrompt({ recommendationResultId, carId, variant = "shortlist" }: FeedbackPromptProps) {
+export default function FeedbackPrompt({ recommendationResultId, decideRunId, carId, variant = "shortlist" }: FeedbackPromptProps) {
+  const endpoint = decideRunId ? "/api/decide/feedback" : "/api/feedback";
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const [rowId, setRowId] = useState<string | null>(null);
   const [comment, setComment] = useState("");
@@ -48,14 +53,14 @@ export default function FeedbackPrompt({ recommendationResultId, carId, variant 
     setReactionStatus("sending");
     trackEvent(`feedback_${variant}_reaction`, { reaction: value, car_id: carId });
     try {
-      const res = await fetch("/api/feedback", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          recommendation_result_id: recommendationResultId,
-          reaction: value,
-          car_id: carId,
-        }),
+        body: JSON.stringify(
+          decideRunId
+            ? { decide_run_id: decideRunId, reaction: value }
+            : { recommendation_result_id: recommendationResultId, reaction: value, car_id: carId },
+        ),
       });
       if (!res.ok) throw new Error("feedback failed");
       const json: { id: string } = await res.json();
@@ -70,7 +75,7 @@ export default function FeedbackPrompt({ recommendationResultId, carId, variant 
     if (!rowId || !comment.trim() || commentStatus === "sending") return;
     setCommentStatus("sending");
     try {
-      const res = await fetch("/api/feedback", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: rowId, comment: comment.trim() }),
@@ -83,7 +88,16 @@ export default function FeedbackPrompt({ recommendationResultId, carId, variant 
     }
   }
 
-  const headline = variant === "evidence" ? "Does this evidence feel trustworthy?" : "Does this shortlist feel right for you?";
+  const headline =
+    variant === "evidence"
+      ? "Does this evidence feel trustworthy?"
+      : variant === "decide"
+        ? "Does this verdict feel right for you?"
+        : "Does this shortlist feel right for you?";
+  const placeholder =
+    variant === "decide"
+      ? "e.g. I expected the other car to win, the price looks off..."
+      : "e.g. wanted more diesel options, didn't expect this brand...";
 
   return (
     <div className="mt-6 rounded-[20px] border border-border bg-paper-raised p-5 shadow-card sm:p-6">
@@ -111,14 +125,14 @@ export default function FeedbackPrompt({ recommendationResultId, carId, variant 
         })}
       </div>
 
-      {reactionStatus === "error" && <p className="mt-2 text-sm text-negative">Couldn&apos;t send that — mind trying again?</p>}
+      {reactionStatus === "error" && <p className="mt-2 text-sm text-negative">Couldn&apos;t send that. Mind trying again?</p>}
 
       {reaction && reactionStatus !== "error" && (
         <div className="animate-fade-up mt-4">
           {reactionStatus === "sent" && commentStatus === "idle" && (
             <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-faint">
               <span className="h-1 w-1 rounded-full bg-accent-rust" />
-              Got it — thanks. Anything specific? (optional)
+              Got it, thanks. Anything specific? (optional)
             </p>
           )}
           {commentStatus !== "sent" && reactionStatus === "sent" && (
@@ -127,7 +141,7 @@ export default function FeedbackPrompt({ recommendationResultId, carId, variant 
                 value={comment}
                 onChange={(e) => setComment(e.target.value.slice(0, 500))}
                 rows={2}
-                placeholder="e.g. wanted more diesel options, didn't expect this brand..."
+                placeholder={placeholder}
                 className="w-full resize-none rounded-xl border border-border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition focus:border-accent-rust/70 focus:shadow-glow-sm focus:outline-none"
               />
               <div className="mt-3 flex items-center gap-3">
@@ -146,7 +160,7 @@ export default function FeedbackPrompt({ recommendationResultId, carId, variant 
           {commentStatus === "sent" && (
             <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
               <span className="h-1 w-1 rounded-full bg-accent-rust" />
-              Thanks — this helps us get better.
+              Thanks, this helps us get better.
             </p>
           )}
         </div>

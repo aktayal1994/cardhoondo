@@ -80,6 +80,9 @@ export interface DecideResult {
    * than their best pick (or the best fit when none of theirs fit). Absent
    * when their own pick is already as good as anything of the same shape. */
   suggestion?: DecideSuggestion;
+  /** The stored decide_runs row (set by /api/decide; null if the write
+   * failed), used to attach feedback to this result. */
+  run_id?: string | null;
 }
 
 export interface DecideSuggestion {
