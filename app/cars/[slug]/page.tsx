@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CAR_PICTURE_SIZE, carPicturePath } from "../../../lib/cars/carPictures";
+import { carCutout, carOgImage } from "../../../lib/cars/carPictures";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "../../../components/Breadcrumbs";
@@ -61,13 +61,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     data.likes.slice(0, 2).map((f) => facetLabelInline(f.facet)),
     data.shortfalls.filter((f) => f.score < 0).slice(0, 2).map((f) => facetLabelInline(f.facet)),
   );
-  const picture = carPicturePath(data.carId);
+  const og = carOgImage(data.carId);
   return pageMetadata({
     title,
     description,
     path: `/cars/${slug}`,
     type: "article",
-    ...(picture ? { image: { url: picture, ...CAR_PICTURE_SIZE, alt: `${data.name} (illustration)` } } : {}),
+    ...(og ? { image: { url: og.src, width: og.width, height: og.height, alt: `${data.name} (illustration)` } } : {}),
   });
 }
 
@@ -87,7 +87,7 @@ export default async function CarPage({ params }: Params) {
   if (!data) notFound();
 
   const { name } = data;
-  const picture = carPicturePath(data.carId);
+  const picture = carCutout(data.carId);
   const price = priceRangeText(data.priceMin, data.priceMax);
   const fuels = uniq(data.powertrains.map((p) => p.fuel).filter((f): f is string => !!f).map(fuelLabel));
   const gearboxes = uniq(data.powertrains.map((p) => p.transmission).filter((t): t is string => !!t).map(capitalize));
@@ -125,6 +125,8 @@ export default async function CarPage({ params }: Params) {
         <div className="page-band">
         <Breadcrumbs trail={[{ name: "Car reviews", href: "/cars" }, { name }]} />
 
+        <div className={picture ? "sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] sm:items-center sm:gap-6" : undefined}>
+        <div>
         <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">{data.brand} review</p>
         <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">
           {name} review: what owners and experts say
@@ -141,18 +143,23 @@ export default async function CarPage({ params }: Params) {
         </div>
 
         {picture && (
-          <figure className="mb-8">
+          <figure className="relative mx-auto mt-8 max-w-[22rem] sm:mt-6 sm:max-w-none">
+            {/* soft ground shadow so the cut-out car sits on the band instead of floating */}
+            <div aria-hidden className="absolute inset-x-[8%] bottom-[2%] h-[14%] rounded-[50%] bg-black/35 blur-md" />
             <Image
-              src={picture}
-              {...CAR_PICTURE_SIZE}
+              src={picture.src}
+              width={picture.width}
+              height={picture.height}
               alt={`${name}, front three-quarter view (illustration)`}
               priority
-              sizes="(min-width: 768px) 720px, 100vw"
-              className="h-auto w-full rounded-2xl bg-[#e9e9e9]"
+              sizes="(min-width: 640px) 340px, 90vw"
+              className="relative h-auto w-full"
             />
-            <figcaption className="mt-2 text-right text-xs text-ink-faint">Illustration</figcaption>
+            <figcaption className="mt-1 text-right text-[11px] text-ink-faint">Illustration</figcaption>
           </figure>
         )}
+        </div>
+        </div>
 
         {data.onSale && (
           <DecideCta

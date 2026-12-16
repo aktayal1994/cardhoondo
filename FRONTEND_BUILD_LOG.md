@@ -689,3 +689,8 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - `lib/cars/carPictures.ts`: list of cars with an illustration in `public/cars/<slug>.webp` (1200x800, made by `scripts/car_pictures.py` in the Claude workspace; marketing charter 4F).
 - `/cars/<slug>` shows the picture below the title band with an "Illustration" caption, and uses it as the page's og:image. Cars without a picture are unchanged.
 - Verified live: the three pages show the picture and og:image; Baleno (no picture) still uses the default og image.
+
+## 2026-12-16 (later): Car picture moved into the title band
+
+- Founder found the full-width grey picture under the band looked bad. The car is now a transparent cut-out (`public/cars/<slug>-cutout.webp`, background removed with rembg) sitting in the denim title band: right of the title on tablet/desktop, below it on phones, with a soft CSS ground shadow and a small "Illustration" caption. The 1200x800 studio version stays as og:image only.
+- Checked locally at 800px and 375px (no horizontal scroll); verified live after deploy.
