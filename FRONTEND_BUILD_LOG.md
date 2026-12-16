@@ -683,3 +683,9 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Result, verified live: mileage pages 23 to 67, sitemap 579 to 623 URLs; Sierra EV, Scorpio N, Grand Vitara, Tiago, Baleno, Fronx mileage pages return 200 and the car pages link to them.
 - New `scripts/content_gap_tracker.mjs`: per car, which owner-topic pages are missing, how far the reviews are from each bar, ranked by Search Console demand. Writes `docs/seo/content_gaps_<date>.md` in the working folder.
 - Not shipped: 204 Hyundai Creta remarks still have no own-words rewrite; `paraphrase_quotes.ts` failed because the Gemini prepaid credits are used up (HTTP 402). The same outage means no Find my car result has had its written summary since 29 Nov.
+
+## 2026-12-16: Car pictures on car pages (test: Swift, Creta, Ertiga)
+
+- `lib/cars/carPictures.ts`: list of cars with an illustration in `public/cars/<slug>.webp` (1200x800, made by `scripts/car_pictures.py` in the Claude workspace; marketing charter 4F).
+- `/cars/<slug>` shows the picture below the title band with an "Illustration" caption, and uses it as the page's og:image. Cars without a picture are unchanged.
+- Verified live: the three pages show the picture and og:image; Baleno (no picture) still uses the default og image.

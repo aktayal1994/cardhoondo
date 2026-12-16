@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { CAR_PICTURE_SIZE, carPicturePath } from "../../../lib/cars/carPictures";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "../../../components/Breadcrumbs";
@@ -59,7 +61,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     data.likes.slice(0, 2).map((f) => facetLabelInline(f.facet)),
     data.shortfalls.filter((f) => f.score < 0).slice(0, 2).map((f) => facetLabelInline(f.facet)),
   );
-  return pageMetadata({ title, description, path: `/cars/${slug}`, type: "article" });
+  const picture = carPicturePath(data.carId);
+  return pageMetadata({
+    title,
+    description,
+    path: `/cars/${slug}`,
+    type: "article",
+    ...(picture ? { image: { url: picture, ...CAR_PICTURE_SIZE, alt: `${data.name} (illustration)` } } : {}),
+  });
 }
 
 export default async function CarPage({ params }: Params) {
@@ -78,6 +87,7 @@ export default async function CarPage({ params }: Params) {
   if (!data) notFound();
 
   const { name } = data;
+  const picture = carPicturePath(data.carId);
   const price = priceRangeText(data.priceMin, data.priceMax);
   const fuels = uniq(data.powertrains.map((p) => p.fuel).filter((f): f is string => !!f).map(fuelLabel));
   const gearboxes = uniq(data.powertrains.map((p) => p.transmission).filter((t): t is string => !!t).map(capitalize));
@@ -129,6 +139,20 @@ export default async function CarPage({ params }: Params) {
           )}
         </p>
         </div>
+
+        {picture && (
+          <figure className="mb-8">
+            <Image
+              src={picture}
+              {...CAR_PICTURE_SIZE}
+              alt={`${name}, front three-quarter view (illustration)`}
+              priority
+              sizes="(min-width: 768px) 720px, 100vw"
+              className="h-auto w-full rounded-2xl bg-[#e9e9e9]"
+            />
+            <figcaption className="mt-2 text-right text-xs text-ink-faint">Illustration</figcaption>
+          </figure>
+        )}
 
         {data.onSale && (
           <DecideCta
