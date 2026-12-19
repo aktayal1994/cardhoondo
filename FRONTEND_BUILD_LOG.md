@@ -694,3 +694,8 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 
 - Founder found the full-width grey picture under the band looked bad. The car is now a transparent cut-out (`public/cars/<slug>-cutout.webp`, background removed with rembg) sitting in the denim title band: right of the title on tablet/desktop, below it on phones, with a soft CSS ground shadow and a small "Illustration" caption. The 1200x800 studio version stays as og:image only.
 - Checked locally at 800px and 375px (no horizontal scroll); verified live after deploy.
+
+## 2026-12-19: Creta rewrites (Gemini back)
+
+- Gemini prepaid credits were topped up (results summaries written again from 19 Dec). Ran `paraphrase_quotes.ts`: 224 new own-words rewrites (10,580 to 10,804), almost all Hyundai Creta.
+- Verified live: Creta now has mileage and reliability pages (sitemap 623 to 625), problems page counts 84 complaints. IndexNow pinged Creta's 6 URLs.
