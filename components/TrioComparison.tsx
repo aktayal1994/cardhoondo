@@ -103,7 +103,7 @@ export default function TrioComparison({
         <DecideCta
           question={`${joinList(models, "or")}?`}
           title={`Which of these three suits you?`}
-          sub="The page below says what reviewers think. Answer 8 quick questions about how you drive and we'll rank these three for you."
+          sub="The page below says what reviewers think. Answer 9 quick questions about how you drive and we'll rank these three for you."
           carIds={cars.map((c) => c.carId)}
           button="Rank these for me"
           via="trio_page"

@@ -367,7 +367,7 @@ function RatingGrid({ snap }: { snap: ShareSnapshot }) {
                     >
                       {l.word}
                       <span className="mt-0.5 block text-[9px] font-normal opacity-80 sm:text-[10px]">
-                        {thin ? `only ${cell.claim_count} review${cell.claim_count === 1 ? "" : "s"}` : `${cell.claim_count} reviews`}
+                        {thin ? `only ${Math.round(cell.claim_count)} review${Math.round(cell.claim_count) === 1 ? "" : "s"}` : `${Math.round(cell.claim_count)} reviews`}
                       </span>
                     </div>
                   </td>
@@ -393,7 +393,7 @@ function Bar({ f }: { f: SharedFacet }) {
         </span>
         <span className="flex">{pos && <span className="h-3 rounded-r bg-positive" style={{ width: `${w}%` }} />}</span>
       </span>
-      <span className="text-right text-[11px] text-ink-faint">{f.claim_count}</span>
+      <span className="text-right text-[11px] text-ink-faint">{Math.round(f.claim_count)}</span>
     </div>
   );
 }

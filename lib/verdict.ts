@@ -37,7 +37,8 @@ export function claimCountConfidence(claimCount: number): string {
   return "Low confidence";
 }
 
-export function confidenceSentence(claimCount: number): string {
+export function confidenceSentence(rawCount: number): string {
+  const claimCount = Math.max(1, Math.round(rawCount));
   const label = claimCountConfidence(claimCount);
   const reviews = claimCount === 1 ? "independent review" : "independent reviews";
   return `${label} · based on ${claimCount} ${reviews}`;

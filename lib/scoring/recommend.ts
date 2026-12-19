@@ -468,6 +468,7 @@ export function derivePowertrainId(carId: string, variant: CatalogVariant): stri
 export function passesStructuralFilters(
   variant: CatalogVariant,
   answers: QuestionnaireAnswers,
+  opts: { allowMoreSeats?: boolean } = {},
 ): { ok: boolean; reason: string } {
   // q_budget_range (v4 slider): on-road price between the two handles.
   const range = budgetRangeRupees(answers);
@@ -522,10 +523,15 @@ export function passesStructuralFilters(
   if (seatAnswer === "7 seater" && !seatNumbers.has(7)) {
     return { ok: false, reason: `seats=${variant.seating_capacity}, wanted 7` };
   }
+  // Compare my cars: a car the buyer picked themselves is never set aside for
+  // having MORE seats than they need (a couple weighing a 7-seater, Dec 2026
+  // feedback); too few seats still rules it out.
+  const smallNeed = seatAnswer === "4/5 seater" || seatAnswer === "1-2 people" || seatAnswer === "3-4 people";
   if (
-    (seatAnswer === "4/5 seater" || seatAnswer === "1-2 people" || seatAnswer === "3-4 people") &&
+    smallNeed &&
     !seatNumbers.has(4) &&
-    !seatNumbers.has(5)
+    !seatNumbers.has(5) &&
+    !(opts.allowMoreSeats && [...seatNumbers].some((n) => n > 5))
   ) {
     return { ok: false, reason: `seats=${variant.seating_capacity}, wanted 4/5` };
   }
@@ -755,6 +761,8 @@ export interface RecommendInput {
   facetScoresByCar: Record<string, FacetScoreRow[]>;
   brandFacetScoresByBrand: Record<string, BrandFacetScoreRow[]>;
   topN?: number;
+  /** Compare my cars: don't set aside a picked car for having more seats than needed. */
+  allowMoreSeats?: boolean;
 }
 
 export function recommend(input: RecommendInput): RecommendOutput {
@@ -816,7 +824,7 @@ function recommendStrict(input: RecommendInput): RecommendOutput {
 
     const variants = catalogVariants.filter((v) => v.car_id === carId);
     for (const variant of variants) {
-      const { ok, reason } = passesStructuralFilters(variant, answers);
+      const { ok, reason } = passesStructuralFilters(variant, answers, { allowMoreSeats: input.allowMoreSeats });
       if (!ok) {
         excluded.push({ car_id: carId, variant_id: variant.variant_id, reason });
         continue;
@@ -873,7 +881,11 @@ function recommendStrict(input: RecommendInput): RecommendOutput {
         ev_range_multiplier: evRangeMult,
         brand_love_multiplier: loveMult,
         ...(v4 ? { spec_scores: variantSpecs } : {}),
-        top_contributors: result.breakdown.slice(0, 5),
+        // Launch-only cars score their claims at 60%, but the reader is
+        // shown how many reviews there really are, never "3.6 reviews".
+        top_contributors: result.breakdown.slice(0, 5).map((b) =>
+          facetScores === rawFacetScores ? b : { ...b, claim_count: Math.round(b.claim_count / LAUNCH_EVIDENCE_FACTOR) },
+        ),
       });
     }
   }

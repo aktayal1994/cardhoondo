@@ -141,7 +141,7 @@ function notFitReasons(
   const reasons = new Set<string>();
   let anyPassed = false;
   for (const v of variants) {
-    const { ok, reason } = passesStructuralFilters(v, answers);
+    const { ok, reason } = passesStructuralFilters(v, answers, { allowMoreSeats: true });
     if (ok) {
       anyPassed = true;
       continue;
@@ -220,6 +220,7 @@ export async function runDecision(
     answers,
     weights,
     topN: carIds.length,
+    allowMoreSeats: true,
     catalogVariants,
     facetScoresByCar: data.facetScoresByCar,
     brandFacetScoresByBrand: data.brandFacetScoresByBrand,

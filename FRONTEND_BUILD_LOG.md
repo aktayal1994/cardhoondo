@@ -699,3 +699,9 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 
 - Gemini prepaid credits were topped up (results summaries written again from 19 Dec). Ran `paraphrase_quotes.ts`: 224 new own-words rewrites (10,580 to 10,804), almost all Hyundai Creta.
 - Verified live: Creta now has mileage and reliability pages (sitemap 623 to 625), problems page counts 84 complaints. IndexNow pinged Creta's 6 URLs.
+
+## 2026-12-19: feedback fixes (seats in Compare my cars, review counts, duplicate button, question counts)
+- Compare my cars no longer sets aside a car the buyer picked for having more seats than they need (XEV 9S vs 9E feedback); too few seats still rules a car out. `allowMoreSeats` option on `recommend()` / `passesStructuralFilters()`.
+- Results "Reasons to like" showed weighted counts like "3.5999 reviews" for launch-review-only cars; `top_contributors` now carry the real count, and displays round as a safety for older saved results. Area names use `facetLabel()` ("NVH", "ADAS") and the em dash is gone.
+- Removed the "Find my car" button under "How to pick the right car" (on phones it sat right after another one).
+- Question counts: Find my car = 12, Compare my cars = 9 (compare/trio pages said 8); privacy table no longer says "11 questions" and lists the current questions.

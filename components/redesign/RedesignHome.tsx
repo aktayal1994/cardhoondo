@@ -568,7 +568,7 @@ const STEPS = [
   },
 ];
 
-function Steps({ onStart }: { onStart: Start }) {
+function Steps(_props: { onStart: Start }) {
   return (
     <section id="how-it-works" className="py-14 sm:py-20">
       <div className={WRAP}>
@@ -580,10 +580,9 @@ function Steps({ onStart }: { onStart: Start }) {
               evidence.
             </p>
           </div>
-          <button type="button" onClick={() => onStart("how_it_works")} className="rd-btn self-start md:self-auto">
-            Find my car
-          </button>
         </div>
+        {/* No button here: on phones this section follows the "15 review
+            videos" one directly, so it read as two Find my car buttons in a row. */}
         <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, i) => (
             <li key={step.title}>

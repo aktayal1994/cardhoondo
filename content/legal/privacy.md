@@ -21,7 +21,7 @@ Contact for anything about your data: **Aakash Tayal, Grievance Officer**, mycar
 
 | What | When | What we use it for |
 |---|---|---|
-| **Your answers** to the 11 questions (budget, fuel, seating, transmission, how you drive, who rides with you, priorities, brands to avoid, and so on) | When you answer | To work out your shortlist and the explanation on your results page. Once no longer linked to your name or phone, to improve our recommendation quality (Section 9). |
+| **Your answers** to the questions (budget, fuel, seating, body type, how you drive, priorities, brands you like or want to skip, and so on) | When you answer | To work out your shortlist and the explanation on your results page. Once no longer linked to your name or phone, to improve our recommendation quality (Section 9). |
 | **Pincode** | At the start, and on the dealer-quote check | To tailor your recommendation and prices to your city, and to understand demand by area. |
 | **Name** | At the start, and on the dealer-quote check | To get in touch with you about your recommendations or quote check, and to ask for your feedback so we can improve CarDhoondo. |
 | **Mobile number** | At the start, and on the dealer-quote check | To get in touch with you (call, WhatsApp or SMS) about your recommendations or quote check, and to ask for your feedback so we can improve CarDhoondo. Not used for marketing. |

@@ -9,6 +9,7 @@ import type { WriteupOutput, WriteupCarOutput, WriteupFacetEntry } from "../lib/
 import type { ScoreBreakdownItem } from "../lib/scoring/types";
 import { confidenceLabel, verdictPhrase } from "../lib/verdict";
 import { formatOnRoad } from "../lib/format";
+import { facetLabel as niceFacetLabel } from "../lib/cars/labels";
 import FeedbackPrompt from "./FeedbackPrompt";
 import JourneyNextSteps from "./JourneyNextSteps";
 import ShareResultsButton from "./ShareResultsButton";
@@ -112,7 +113,7 @@ export default function ResultsScreen({
         <p className="mt-2 text-ink-soft">
           {hiddenCars.length > 0
             ? "You have swapped out every car that fits your answers. Bring one back below, or try different answers."
-            : "That's an honest result, not a bug — either nothing in the catalog matched your budget/fuel/seating, or the cars that did don't have enough review data yet."}
+            : "That's an honest result, not a bug: either nothing in the catalog matched your budget/fuel/seating, or the cars that did don't have enough review data yet."}
         </p>
         <div className="text-left">{hiddenStrip}</div>
         <button
@@ -412,14 +413,15 @@ function FacetList({
       <ul className="mt-2 space-y-2">
         {entries.map((entry) => {
           const isWriteupEntry = "verdict" in entry;
-          const facetLabel = entry.facet.replace(/_/g, " ");
+          const facetLabel = niceFacetLabel(entry.facet);
           const verdict = isWriteupEntry ? entry.verdict : verdictPhrase(entry.score);
-          const claimCount = entry.claim_count;
+          // Older saved results can hold a weighted (fractional) count.
+          const claimCount = Math.max(1, Math.round(entry.claim_count));
           return (
             <li key={entry.facet} className="flex gap-2 text-sm">
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${colorClass}`} strokeWidth={1.75} />
               <span className="text-ink-soft">
-                <span className="font-medium text-ink capitalize">{facetLabel}</span> — {verdict.toLowerCase()} ({claimCount}{" "}
+                <span className="font-medium text-ink">{facetLabel}</span>: {verdict.toLowerCase()} ({claimCount}{" "}
                 {claimCount === 1 ? "review" : "reviews"})
               </span>
             </li>
