@@ -705,3 +705,6 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Results "Reasons to like" showed weighted counts like "3.5999 reviews" for launch-review-only cars; `top_contributors` now carry the real count, and displays round as a safety for older saved results. Area names use `facetLabel()` ("NVH", "ADAS") and the em dash is gone.
 - Removed the "Find my car" button under "How to pick the right car" (on phones it sat right after another one).
 - Question counts: Find my car = 12, Compare my cars = 9 (compare/trio pages said 8); privacy table no longer says "11 questions" and lists the current questions.
+
+## 2026-12-19: phone home gap
+- Removed the big white gap above "How to pick the right car" on phones (two white sections' padding stacked once the journey band is hidden): 120px down to 48px. Desktop unchanged.

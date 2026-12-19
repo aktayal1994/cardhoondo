@@ -385,7 +385,7 @@ const COMPARE_ROWS = [
 function OldWayNewWay({ stats, onStart }: { stats: SiteStats; onStart: Start }) {
   const last = COMPARE_ROWS.length - 1;
   return (
-    <section id="why-cardhoondo" className="pb-16 pt-14 sm:pb-24 sm:pt-20">
+    <section id="why-cardhoondo" className="pb-10 pt-14 sm:pb-24 sm:pt-20">
       <div className={WRAP}>
         <div className="grid items-center gap-8 md:grid-cols-[1fr_0.8fr] md:gap-12">
           <div>
@@ -570,7 +570,7 @@ const STEPS = [
 
 function Steps(_props: { onStart: Start }) {
   return (
-    <section id="how-it-works" className="py-14 sm:py-20">
+    <section id="how-it-works" className="pb-14 pt-2 sm:py-20">
       <div className={WRAP}>
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
