@@ -128,9 +128,12 @@ export function topicTitle(
       `${model} Pros and Cons`,
     ],
     reliability: [
-      `${name} Reliability (${y}): Problems and Service Costs`,
+      // 19 Dec 2026: was "Problems and Service Costs", which competed with the
+      // problems page for "<model> problems" searches. Reliability owns
+      // "is X reliable / breakdowns / service cost / long term".
+      `${name} Reliability (${y}): Breakdowns & Service Costs`,
       `${name} Reliability (${y}): What Owners Report`,
-      `${model} Reliability (${y}): Problems and Service Costs`,
+      `${model} Reliability (${y}): Breakdowns & Service Costs`,
       `${model} Reliability (${y}): What Owners Report`,
       `${model} Reliability (${y})`,
     ],

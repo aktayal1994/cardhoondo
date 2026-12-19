@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "./Breadcrumbs";
 import DecideCta from "./DecideCta";
-import { CardLink, Quote, Section, Verdict, topicLinkLabel, topicPath } from "./CarTopicPage";
+import { CardLink, OtherQuestions, Quote, Section, Verdict, topicLinkLabel, topicLinkSub, topicPath } from "./CarTopicPage";
 import { GuideFooter, GuideNav } from "./GuideLayout";
 import { SITE_URL, carIdToSlug } from "../lib/cars/featured";
 import { formatLongDate, joinList, priceRangeText } from "../lib/cars/format";
@@ -166,7 +166,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
   const faqs = [
     { q: `Is the ${name} worth buying?`, a: `${answer.headline} ${answer.detail}`.trim() },
     {
-      q: `What are the biggest problems with the ${model}?`,
+      q: `What do owners complain about most on the ${model}?`,
       a: gripes.length
         ? `The areas owners and experts complain about most are its ${joinList(gripes.slice(0, 3).map((f) => facetLabelInline(f.facet)))}.`
         : `Reviewers did not agree on any major problem area.`,
@@ -220,6 +220,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
           <p className="mt-1.5 font-display text-2xl font-bold leading-snug text-ink">{answer.headline}</p>
           <p className="mt-2 leading-relaxed text-ink-soft">{answer.detail}</p>
         </div>
+        <OtherQuestions topics={topics} current="worth-buying" />
 
         <DecideCta
           question={`Is the ${model} right for me?`}
@@ -314,7 +315,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
             </li>
             {availableTopics(topics).map((k) => (
               <li key={k}>
-                <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="What owners and experts report" />
+                <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub={topicLinkSub(k, isEv)} />
               </li>
             ))}
             {comparisons.slice(0, 4).map((c) => (

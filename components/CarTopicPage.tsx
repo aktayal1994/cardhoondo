@@ -47,6 +47,53 @@ export function topicLinkLabel(kind: TopicKind, model: string, isEv: boolean): s
   return `${model} ${isEv ? "real range" : "real mileage"}`;
 }
 
+/** Card subtitle per page, so each link says which question it answers. */
+export function topicLinkSub(kind: TopicKind, isEv: boolean): string {
+  if (kind === "problems") return "Every complaint, area by area";
+  if (kind === "pros") return "What owners like and dislike";
+  if (kind === "reliability") return "Breakdowns, service costs and the service centre";
+  return isEv ? "Real range by version, city and highway" : "City and highway figures, by fuel";
+}
+
+/**
+ * "Asking something else?" links near the top of every owner page (19 Dec
+ * 2026). Each page answers one question (problems, pros and cons, mileage,
+ * reliability, worth buying), and Google was picking the problems page for all
+ * of them; links high in the content, worded as the question each page
+ * answers, tell it (and the reader) which page is for what. Also passes the
+ * problems pages' standing to the full review page.
+ */
+export function OtherQuestions({ topics, current }: { topics: CarTopics; current: TopicKind | "worth-buying" }) {
+  const { car, isEv } = topics;
+  const model = car.model;
+  const slug = carIdToSlug(car.carId);
+  const label: Record<TopicKind, string> = {
+    problems: `What problems does the ${model} have?`,
+    pros: `${model} pros and cons`,
+    mileage: isEv ? `What range does the ${model} really give?` : `What mileage does the ${model} really give?`,
+    reliability: `Is the ${model} reliable?`,
+  };
+  const order: TopicKind[] = ["problems", "reliability", "mileage", "pros"];
+  const links: { href: string; text: string }[] = [];
+  if (current !== "worth-buying" && hasWorthBuying(topics)) links.push({ href: `/cars/${slug}/worth-buying`, text: `Is the ${model} worth buying?` });
+  const avail = availableTopics(topics);
+  for (const k of order) if (k !== current && avail.includes(k)) links.push({ href: topicPath(car.carId, k), text: label[k] });
+  links.push({ href: `/cars/${slug}`, text: `Full ${model} review` });
+  return (
+    <nav aria-label={`More questions about the ${model}`} className="mt-6 text-sm leading-relaxed text-ink-soft">
+      <span className="font-semibold text-ink">Asking something else? </span>
+      {links.map((l, i) => (
+        <span key={l.href}>
+          <Link href={l.href} className="text-accent-rust underline underline-offset-2">
+            {l.text}
+          </Link>
+          {i < links.length - 1 ? " · " : ""}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
 export default function CarTopicPage({
   kind,
   topics,
@@ -123,6 +170,7 @@ export default function CarTopicPage({
         </div>
 
         <p className="mt-6 text-lg leading-relaxed text-ink-soft">{intro(kind, topics, top)}</p>
+        <OtherQuestions topics={topics} current={kind} />
 
         {kind === "pros" && (
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -254,7 +302,7 @@ export default function CarTopicPage({
               )}
               {siblings.map((k) => (
                 <li key={k}>
-                  <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="What owners and experts report" />
+                  <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub={topicLinkSub(k, isEv)} />
                 </li>
               ))}
               {comparisons.slice(0, 4).map((c) => (

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "./Breadcrumbs";
 import DecideCta from "./DecideCta";
-import { CardLink, Quote, Section, Verdict, topicLinkLabel, topicPath } from "./CarTopicPage";
+import { CardLink, OtherQuestions, Quote, Section, Verdict, topicLinkLabel, topicLinkSub, topicPath } from "./CarTopicPage";
 import { GuideFooter, GuideNav } from "./GuideLayout";
 import { SITE_URL, carIdToSlug } from "../lib/cars/featured";
 import { formatLongDate, joinList } from "../lib/cars/format";
@@ -69,7 +69,7 @@ export default function ReliabilityPage({ topics, comparisons }: { topics: CarTo
   const path = topicPath(car.carId, "reliability");
   const rivals = comparisons.map((c) => (c.a.carId === car.carId ? c.b : c.a));
   const siblings = availableTopics(topics).filter((k) => k !== "reliability");
-  const h1 = `${name} reliability: what owners say about problems and servicing`;
+  const h1 = `${name} reliability: breakdowns, servicing and long-term ownership`;
   const answer = reliabilityAnswer(topics);
   const faqs = buildFaqs(topics, answer);
 
@@ -131,6 +131,7 @@ export default function ReliabilityPage({ topics, comparisons }: { topics: CarTo
             })}
           </ul>
         </div>
+        <OtherQuestions topics={topics} current="reliability" />
 
         <p className="mt-6 text-lg leading-relaxed text-ink-soft">
           Of {r.totalClaims} remarks on how the {model} holds up, what it costs to keep and how service centres treat owners,{" "}
@@ -187,7 +188,7 @@ export default function ReliabilityPage({ topics, comparisons }: { topics: CarTo
             )}
             {siblings.map((k) => (
               <li key={k}>
-                <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub="What owners and experts report" />
+                <CardLink href={topicPath(car.carId, k)} title={topicLinkLabel(k, model, isEv)} sub={topicLinkSub(k, isEv)} />
               </li>
             ))}
             {comparisons.slice(0, 4).map((c) => (

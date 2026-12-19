@@ -708,3 +708,9 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 
 ## 2026-12-19: phone home gap
 - Removed the big white gap above "How to pick the right car" on phones (two white sections' padding stacked once the journey band is hidden): 120px down to 48px. Desktop unchanged.
+
+## 2026-12-19: owner pages, one question each
+
+- Search Console showed Google picking the problems page for searches the worth-buying and reliability pages answer. Reliability title and heading no longer say "problems" (now "Breakdowns & Service Costs" / "breakdowns, servicing and long-term ownership"); the worth-buying FAQ asks what owners complain about instead of "biggest problems".
+- New `OtherQuestions` strip near the top of every problems, pros, mileage, reliability and worth-buying page: links worded as the question each sibling page answers, plus the full review (passes the problems pages' standing to the review pages at position ~29). Bottom "More on" cards now say what each page covers (`topicLinkSub`).
+- Verified live: Creta problems/reliability/worth-buying/mileage, Scorpio N pros, Gurkha reliability; all 625 sitemap URLs return 200.
