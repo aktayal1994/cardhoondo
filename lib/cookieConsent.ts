@@ -38,8 +38,26 @@ export function getCookieChoice(): CookieChoice {
   }
 }
 
+/**
+ * Bot filter (since 23 Dec 2026): GA counts only browsers set to India's time
+ * zone and not driven by automation. A scraper running real browsers through
+ * home connections in dozens of countries passes the Vercel firewall challenge
+ * and was most of GA's "Direct" users. The cost: real visitors abroad are not
+ * counted either. The site itself works the same for everyone.
+ */
+function looksLikeIndianVisitor(): boolean {
+  try {
+    if (navigator.webdriver) return false;
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Some browsers still report the old name. No zone at all: count it.
+    return !zone || zone === "Asia/Kolkata" || zone === "Asia/Calcutta";
+  } catch {
+    return true;
+  }
+}
+
 export function analyticsAllowed(): boolean {
-  return getCookieChoice() !== "denied";
+  return getCookieChoice() !== "denied" && looksLikeIndianVisitor();
 }
 
 export function setCookieChoice(choice: "granted" | "denied"): void {
@@ -56,7 +74,7 @@ let analyticsLoaded = false;
 
 /** Loads gtag.js and configures GA4. Idempotent. Never call when the visitor turned analytics off. */
 export function loadAnalytics(): void {
-  if (typeof window === "undefined" || analyticsLoaded) return;
+  if (typeof window === "undefined" || analyticsLoaded || !looksLikeIndianVisitor()) return;
   analyticsLoaded = true;
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer || [];

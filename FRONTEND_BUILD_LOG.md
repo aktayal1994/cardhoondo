@@ -719,3 +719,9 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 
 - 11 more Swift videos extracted through the renewed Webshare proxy: 138 to 275 claims, 13 to 24 videos. Imported with the Maruti brand scores. 144 new own-words rewrites (10,804 to 10,948); two corrected by hand.
 - Deployed from `cardhoondo-deploy`, not `Claude/web`, because another session had unfinished edits and dependency changes in `web/`. The only site change is `lib/quotes/paraphrases.json`.
+
+## 2026-12-23: GA counts only visitors in India (bot filter)
+
+- `lib/cookieConsent.ts`: analytics loads and sends only when the browser is on India's time zone and not automated (`navigator.webdriver`). Reason: a scraper running real browsers from dozens of countries passes the Vercel firewall challenge and filled GA's "Direct". Real visitors abroad are no longer counted; the site works the same for them.
+- Verified live with headless Chrome: India zone sends hits; New York, Sao Paulo and an automated India browser load no GA at all.
+- Deployed from `cardhoondo-deploy`; `Claude/web` has the same edit.
