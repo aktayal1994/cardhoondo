@@ -725,3 +725,9 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - `lib/cookieConsent.ts`: analytics loads and sends only when the browser is on India's time zone and not automated (`navigator.webdriver`). Reason: a scraper running real browsers from dozens of countries passes the Vercel firewall challenge and filled GA's "Direct". Real visitors abroad are no longer counted; the site works the same for them.
 - Verified live with headless Chrome: India zone sends hits; New York, Sao Paulo and an automated India browser load no GA at all.
 - Deployed from `cardhoondo-deploy`; `Claude/web` has the same edit.
+
+## 2026-12-23: Innova Crysta and Mahindra Bolero owner reviews
+
+- Innova Crysta: 12 more videos, 53 to 185 claims, 19 videos with claims. Bolero: 12 more videos, 69 to 172 claims, 19 videos with claims. Imported with the Toyota and Mahindra brand scores. 237 new own-words rewrites (10,948 to 11,185); eight corrected by hand.
+- Both cars now have all six pages (review, problems, pros, mileage, reliability, worth buying). Sitemap 626 to 638 URLs, all return 200.
+- Deployed from `cardhoondo-deploy`; the only site change is `lib/quotes/paraphrases.json`.
