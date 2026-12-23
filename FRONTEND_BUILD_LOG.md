@@ -731,3 +731,10 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Innova Crysta: 12 more videos, 53 to 185 claims, 19 videos with claims. Bolero: 12 more videos, 69 to 172 claims, 19 videos with claims. Imported with the Toyota and Mahindra brand scores. 237 new own-words rewrites (10,948 to 11,185); eight corrected by hand.
 - Both cars now have all six pages (review, problems, pros, mileage, reliability, worth buying). Sitemap 626 to 638 URLs, all return 200.
 - Deployed from `cardhoondo-deploy`; the only site change is `lib/quotes/paraphrases.json`.
+
+## 2026-12-23: Bolero Neo, Bolero Neo Plus, Harrier EV, Amaze and Aura owner reviews
+
+- Claims: Bolero Neo 46 to 228 (24 videos), Bolero Neo Plus 58 to 92 (9), Harrier EV 38 to 200 (21), Amaze 23 to 165 (15, third generation only), Aura 1 to 124 (16). Imported with the Mahindra, Tata, Honda and Hyundai brand scores.
+- 644 new own-words rewrites (11,185 to 11,829): 39 written by hand after the Gemini call stalled, 14 corrected by hand.
+- None of the five had a review page before. 29 new pages; Bolero Neo Plus has no reliability page yet (too few owner remarks on breakdowns). Sitemap 638 to 667 URLs.
+- Deployed from `cardhoondo-deploy`; the only site change is `lib/quotes/paraphrases.json`.
