@@ -714,3 +714,8 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Search Console showed Google picking the problems page for searches the worth-buying and reliability pages answer. Reliability title and heading no longer say "problems" (now "Breakdowns & Service Costs" / "breakdowns, servicing and long-term ownership"); the worth-buying FAQ asks what owners complain about instead of "biggest problems".
 - New `OtherQuestions` strip near the top of every problems, pros, mileage, reliability and worth-buying page: links worded as the question each sibling page answers, plus the full review (passes the problems pages' standing to the review pages at position ~29). Bottom "More on" cards now say what each page covers (`topicLinkSub`).
 - Verified live: Creta problems/reliability/worth-buying/mileage, Scorpio N pros, Gurkha reliability; all 625 sitemap URLs return 200.
+
+## 2026-12-23: Maruti Swift owner reviews
+
+- 11 more Swift videos extracted through the renewed Webshare proxy: 138 to 275 claims, 13 to 24 videos. Imported with the Maruti brand scores. 144 new own-words rewrites (10,804 to 10,948); two corrected by hand.
+- Deployed from `cardhoondo-deploy`, not `Claude/web`, because another session had unfinished edits and dependency changes in `web/`. The only site change is `lib/quotes/paraphrases.json`.
