@@ -195,6 +195,16 @@ export const RIVAL_PAIRS: [string, string][] = [
   ["mg_hector_tomahawk_ev", "kia_carens_clavis_ev"],
   ["mg_hector_tomahawk_phev", "mahindra_xuv_7xo"],
   ["mg_hector_tomahawk_phev", "tata_safari"],
+  ["tata_altroz", "maruti_baleno"],
+  ["tata_altroz", "hyundai_i20"],
+  ["hyundai_i20", "maruti_baleno"],
+  ["hyundai_grand_i10_nios", "maruti_swift"],
+  ["hyundai_grand_i10_nios", "tata_tiago"],
+  ["renault_kiger", "nissan_magnite"],
+  ["renault_kiger", "tata_punch"],
+  ["renault_triber", "maruti_ertiga"],
+  ["tata_punch_ev", "tata_nexon_ev"],
+  ["tata_punch_ev", "mg_windsor_ev"],
 ];
 
 /** Three-way pages (/compare/a-vs-b-vs-c): each car with its two closest

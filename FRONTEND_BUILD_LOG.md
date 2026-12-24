@@ -775,3 +775,8 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 ## 2026-12-24: pictures for Aeris and both Tomahawks
 
 - Own AI-redrawn white illustrations for `tata_aeris`, `mg_hector_tomahawk_ev`, `mg_hector_tomahawk_phev` (`public/cars/`, `lib/cars/carPictures.ts`, 92 cars).
+
+## 2026-12-24: six best-sellers added (Altroz, i20, Grand i10 Nios, Kiger, Triber, Punch EV)
+- Catalog rows, 25-city prices and owner/expert review claims imported for tata_altroz (105 claims), hyundai_i20 (86), hyundai_grand_i10_nios (80), renault_kiger (69), renault_triber (83), tata_punch_ev (79).
+- Body types rebuilt (bodyStyles.json), guide body groups extended (guideBodyTypes.ts), 10 new rival head-to-heads (comparisons.ts).
+- 503 new own-words paraphrases; AI-redrawn white car pictures for all six (carPictures.ts, public/cars).
