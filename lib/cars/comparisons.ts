@@ -205,6 +205,13 @@ export const RIVAL_PAIRS: [string, string][] = [
   ["renault_triber", "maruti_ertiga"],
   ["tata_punch_ev", "tata_nexon_ev"],
   ["tata_punch_ev", "mg_windsor_ev"],
+  ["nissan_gravite", "renault_triber"],
+  ["nissan_gravite", "maruti_ertiga"],
+  ["toyota_urban_cruiser_ebella", "maruti_e_vitara"],
+  ["toyota_urban_cruiser_ebella", "hyundai_creta_electric"],
+  ["honda_alpha", "maruti_e_vitara"],
+  ["honda_alpha", "hyundai_creta_electric"],
+  ["honda_alpha", "tata_curvv_ev"],
 ];
 
 /** Three-way pages (/compare/a-vs-b-vs-c): each car with its two closest

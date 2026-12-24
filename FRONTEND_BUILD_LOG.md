@@ -781,3 +781,10 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Body types rebuilt (bodyStyles.json), guide body groups extended (guideBodyTypes.ts), 10 new rival head-to-heads (comparisons.ts).
 - 503 new own-words paraphrases; AI-redrawn white car pictures for all six (carPictures.ts, public/cars).
 - Follow-up: i20, Grand i10 Nios, Kiger and Triber claims regrouped (car-wide topics filed at model level) so their pages pass isPublishable; this push rebuilds the car-pages cache.
+
+## 2026-12-24: Nissan Gravite, Toyota Urban Cruiser Ebella, Honda Alpha; e Vitara refresh
+- Three new cars: catalog rows, 25-city prices, review claims (Gravite 86 / 9 videos, Ebella 66 / 8, Alpha 71 / 10), AI car pictures, body types (Gravite muv, Ebella and Alpha suv).
+- Seven rival head-to-heads added in `lib/cars/comparisons.ts`; guide body groups updated.
+- `LAUNCH_REVIEWS_ONLY`: Ebella and Alpha added (expert launch drives only); e Vitara removed (now has owner reviews up to 25,000 km).
+- e Vitara: refreshed prices and city prices, 5 new owner reviews (43 claims).
+- Paraphrases regenerated for the new remarks.

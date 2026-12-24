@@ -24,10 +24,10 @@ const LIST: Record<GuideBodyType, string> = {
   sedan: "honda_city hyundai_verna skoda_slavia volkswagen_virtus",
   compact_suv:
     "hyundai_venue hyundai_venue_n_line kia_sonet kia_syros tata_nexon maruti_brezza maruti_fronx toyota_urban_cruiser_taisor skoda_kylaq mahindra_xuv_3xo nissan_magnite kia_syros_ev tata_nexon_ev renault_kiger",
-  suv: "hyundai_creta kia_seltos maruti_grand_vitara toyota_urban_cruiser_hyryder honda_elevate skoda_kushaq volkswagen_taigun tata_curvv tata_sierra maruti_victoris mg_astor hyundai_bayon citroen_basalt nissan_tekton renault_duster hyundai_creta_electric tata_sierra_ev mahindra_be6 mg_zs_ev tata_curvv_ev maruti_e_vitara mg_windsor_ev mahindra_xuv400_ev vinfast_vf6",
+  suv: "hyundai_creta kia_seltos maruti_grand_vitara toyota_urban_cruiser_hyryder honda_elevate skoda_kushaq volkswagen_taigun tata_curvv tata_sierra maruti_victoris mg_astor hyundai_bayon citroen_basalt nissan_tekton renault_duster hyundai_creta_electric tata_sierra_ev mahindra_be6 mg_zs_ev tata_curvv_ev maruti_e_vitara toyota_urban_cruiser_ebella honda_alpha mg_windsor_ev mahindra_xuv400_ev vinfast_vf6",
   large_suv:
     "tata_harrier tata_safari mahindra_xuv_7xo mahindra_scorpio_n hyundai_alcazar mg_hector mg_hector_plus jeep_compass mahindra_scorpio_classic force_gurkha_5_door jeep_meridian skoda_kodiaq kia_sorento toyota_fortuner mahindra_xev_9e mahindra_xev_9s tata_harrier_ev mg_hector_tomahawk_ev mg_hector_tomahawk_phev",
-  mpv: "maruti_ertiga maruti_xl6 kia_carens kia_carens_clavis toyota_innova_hycross toyota_innova_crysta byd_emax_7 kia_carens_clavis_ev renault_triber",
+  mpv: "maruti_ertiga maruti_xl6 kia_carens kia_carens_clavis toyota_innova_hycross toyota_innova_crysta byd_emax_7 kia_carens_clavis_ev renault_triber nissan_gravite",
   offroader: "mahindra_thar maruti_jimny force_gurkha mahindra_thar_roxx",
 };
 
