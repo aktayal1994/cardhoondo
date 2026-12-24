@@ -758,3 +758,10 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Our own white illustrations (Gemini, redrawn from a reference photo, logos removed), each checked against its reference. The Swift was redrawn; its files are now `maruti-swift-v2*` so nobody keeps the cached old picture.
 - New `components/CarPicture.tsx`, used on home (desktop and phone), car list, car and owner-topic pages, comparisons, three-way comparisons, guides, results, side-by-side view, evidence, Compare my cars, quote check and shared shortlists. Pages with several cars carry one "our own illustrations" line.
 - Link previews of owner-topic pages now show the car; car pages name the picture in their structured data.
+
+## 2026-12-24: Baleno, Dzire, Ertiga, Grand Vitara and Carens owner reviews
+
+- Claims: Baleno 112 to 232 (12 new videos), Dzire 146 to 265 (13), Ertiga 120 to 226 (9), Grand Vitara 135 to 258 (11), Carens 83 to 170 (9), and Carens Clavis 132 to 145 (2, found in the Carens search). Imported one car at a time with the Maruti and Kia brand scores; the database stayed quick.
+- 563 new own-words rewrites (12,423 to 12,986); 8 written or corrected by hand.
+- 6 new pages: a reliability page for each of the six cars. Sitemap 684 to 690 URLs.
+- Deployed from `cardhoondo-deploy`; the only site change is `lib/quotes/paraphrases.json`.
