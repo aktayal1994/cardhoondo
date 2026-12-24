@@ -48,6 +48,7 @@ function priorityLedWeights(weights: Record<string, number>): Record<string, num
 export const LAUNCH_REVIEWS_ONLY = new Set([
   "renault_duster", "nissan_tekton", "hyundai_bayon", "kia_sorento",
   "kia_syros_ev", "maruti_e_vitara", "mg_hector_tomahawk", "mg_hector_ev",
+  "mg_hector_tomahawk_phev",
 ]);
 const LAUNCH_EVIDENCE_FACTOR = 0.6;
 
