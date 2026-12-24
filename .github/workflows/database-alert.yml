@@ -1,0 +1,37 @@
+name: ALERT CarDhoondo database not answering
+
+# Every 15 minutes. A failed run makes GitHub email the owner.
+# To test the email: Actions tab, this workflow, Run workflow, tick the box
+# (or push a change to these files with "[test alert]" in the message).
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  push:
+    branches: [main]
+    paths: [".github/**"]
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: Fail on purpose to test the email
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-alert
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test alert only
+        if: ${{ inputs.test_alert || contains(github.event.head_commit.message, '[test alert]') }}
+        run: |
+          echo "::error::This is only a TEST. The site is fine."
+          exit 1
+      - name: Ask the live site for data
+        run: bash .github/check-site.sh
