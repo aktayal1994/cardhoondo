@@ -771,3 +771,7 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - New cars in the catalog with specs, 25-city on-road prices and reviews: `tata_aeris` (178 claims, 11 videos), `mg_hector_tomahawk_ev` (145 claims, 10 videos, mostly owners), `mg_hector_tomahawk_phev` (81 claims, 6 expert road tests). Tomahawk is split into EV and PHEV car ids, as CarDekho lists them.
 - `bodyStyles.json` rebuilt; Aeris in the compact sedan guide list, both Tomahawks in large SUV; `mg_hector_tomahawk_phev` added to `LAUNCH_REVIEWS_ONLY`; 8 new rival pairs (Aeris vs Dzire/Amaze/Aura, Tomahawk EV vs Harrier EV/XEV 9S/Carens Clavis EV, Tomahawk PHEV vs XUV 7XO/Safari); 405 new paraphrases.
 - Deployed by git push (Vercel CLI was logged out on this machine).
+
+## 2026-12-24: pictures for Aeris and both Tomahawks
+
+- Own AI-redrawn white illustrations for `tata_aeris`, `mg_hector_tomahawk_ev`, `mg_hector_tomahawk_phev` (`public/cars/`, `lib/cars/carPictures.ts`, 92 cars).
