@@ -780,3 +780,4 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Catalog rows, 25-city prices and owner/expert review claims imported for tata_altroz (105 claims), hyundai_i20 (86), hyundai_grand_i10_nios (80), renault_kiger (69), renault_triber (83), tata_punch_ev (79).
 - Body types rebuilt (bodyStyles.json), guide body groups extended (guideBodyTypes.ts), 10 new rival head-to-heads (comparisons.ts).
 - 503 new own-words paraphrases; AI-redrawn white car pictures for all six (carPictures.ts, public/cars).
+- Follow-up: i20, Grand i10 Nios, Kiger and Triber claims regrouped (car-wide topics filed at model level) so their pages pass isPublishable; this push rebuilds the car-pages cache.
