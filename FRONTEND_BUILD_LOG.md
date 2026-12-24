@@ -793,3 +793,7 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - Catalog, 25-city prices, pictures and fresh reviews for toyota_glanza (63 claims), tata_tiago_ev (73), mg_comet_ev (66), byd_atto_3 (68), mahindra_xuv_3xo_ev (67), citroen_c3_aircross (87; CarDekho now calls it "Aircross").
 - tata_tigor_ev added to the catalog with prices and a picture, but only 19 claims: below the publish bar, so no pages yet.
 - 14 rival head-to-heads added in comparisons.ts; Aircross BNCAP 5 stars in ncapRatings.json; new paraphrases.
+
+## 24 Dec 2026: Reliability backfill for 15 cars
+- New owner long-term videos read for Innova Hycross, XUV 7XO, Brezza, BE6, Exter, Victoris, Scorpio Classic, Punch, Jimny, Seltos, XEV 9S, Wagon R, XEV 9e, Elevate and Verna (current generation only; service, breakdown and warranty remarks), so each now clears the reliability page bar.
+- Data imported to Supabase; 113 new paraphrases in paraphrases.json. Celerio is still short (few current-generation long-term owner videos).
