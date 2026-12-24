@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Car, ChevronRight, GitCompareArrows, Scale, ShieldCheck, Sparkles } from "lucide-react";
 import { useMe } from "../lib/auth/useMe";
 import { BRAND_LOGOS } from "../lib/brandLogos";
+import CarPicture from "./CarPicture";
 import { JOURNEY, type JourneyTool } from "../lib/journey";
 import { SoonBadge } from "./JourneyNextSteps";
 
@@ -298,6 +299,7 @@ function CarCard({ car }: { car: HomeCar }) {
           {car.sourceCount} reviews
         </span>
       </span>
+      <CarPicture carId={car.slug.replace(/-/g, "_")} name="" sizes="60vw" className="mt-3 w-full" />
       <span className="mt-4 block text-lg font-semibold leading-tight text-ink">{car.name}</span>
       <span className="mt-1 block text-sm text-ink-soft">{car.price ?? "Price not listed"}</span>
       <span className="mt-3 flex flex-wrap gap-1.5">

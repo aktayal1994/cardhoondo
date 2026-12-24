@@ -1,3 +1,4 @@
+import { carPreviewImage } from "../../../../lib/cars/carPictures";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { topicPath } from "../../../../components/CarTopicPage";
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: reliabilityDescription(t.car.model, r.ownerClaims, r.sourceCount, complaints),
     path: topicPath(t.car.carId, KIND),
     type: "article",
+    image: carPreviewImage(t.car.carId, t.car.name),
   });
 }
 

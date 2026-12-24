@@ -1,3 +1,4 @@
+import { carPreviewImage } from "../../../../lib/cars/carPictures";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WorthBuyingPage, { worthBuyingPath } from "../../../../components/WorthBuyingPage";
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: worthBuyingDescription(t.car.model, likes, gripes, t.car.sourceCount),
     path: worthBuyingPath(t.car.carId),
     type: "article",
+    image: carPreviewImage(t.car.carId, t.car.name),
   });
 }
 

@@ -1,3 +1,4 @@
+import CarPicture from "./CarPicture";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "./Breadcrumbs";
@@ -202,7 +203,9 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
       <article className="mx-auto max-w-3xl px-6 py-12">
         <div className="page-band">
           <Breadcrumbs trail={[{ name: "Car reviews", href: "/cars" }, { name, href: `/cars/${slug}` }, { name: "Worth buying?" }]} />
-          <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">Owner verdict</p>
+          <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_240px] sm:items-center sm:gap-6">
+            <div>
+            <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">Owner verdict</p>
           <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{h1}</h1>
           <p className="mt-3 text-sm text-ink-faint">
             From {car.claimCount} remarks in {car.sourceCount} owner and expert reviews
@@ -213,6 +216,9 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
               </>
             )}
           </p>
+            </div>
+            <CarPicture carId={car.carId} name={name} sizes="(min-width: 640px) 240px, 70vw" priority className="mx-auto mt-6 w-full max-w-[17rem] sm:mt-6" />
+          </div>
         </div>
 
         <div className="mt-6 rounded-2xl border border-accent-rust/40 bg-paper-raised px-5 py-5">

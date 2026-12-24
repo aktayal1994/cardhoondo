@@ -1,3 +1,4 @@
+import CarPicture, { PictureNote } from "../../components/CarPicture";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
@@ -43,6 +44,10 @@ export default async function ComparisonsIndex() {
                     href={`/compare/${p.slug}`}
                     className="block h-full rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
+                    <span className="mb-3 flex items-end gap-2">
+                      <CarPicture carId={p.a.carId} name="" sizes="150px" className="min-w-0 flex-1" />
+                      <CarPicture carId={p.b.carId} name="" sizes="150px" className="min-w-0 flex-1" />
+                    </span>
                     <span className="font-display text-base font-bold text-ink">
                       {p.a.model} vs {p.b.model}
                     </span>
@@ -64,6 +69,11 @@ export default async function ComparisonsIndex() {
                     href={`/compare/${t.slug}`}
                     className="block h-full rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
+                    <span className="mb-3 flex items-end gap-2">
+                      {t.cars.map((c) => (
+                        <CarPicture key={c.carId} carId={c.carId} name="" sizes="110px" className="min-w-0 flex-1" />
+                      ))}
+                    </span>
                     <span className="font-display text-base font-bold text-ink">{t.cars.map((c) => c.model).join(" vs ")}</span>
                     <span className="mt-0.5 block text-sm text-ink-faint">Which one leads where</span>
                   </Link>
@@ -81,6 +91,10 @@ export default async function ComparisonsIndex() {
                 href={`/compare/${p.slug}`}
                 className="block h-full rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
               >
+                <span className="mb-3 flex items-end gap-2">
+                  <CarPicture carId={p.a.carId} name="" sizes="150px" className="min-w-0 flex-1" />
+                  <CarPicture carId={p.b.carId} name="" sizes="150px" className="min-w-0 flex-1" />
+                </span>
                 <span className="font-display text-base font-bold text-ink">
                   {p.a.model} vs {p.b.model}
                 </span>
@@ -94,6 +108,8 @@ export default async function ComparisonsIndex() {
             </li>
           ))}
         </ul>
+
+        <PictureNote className="mt-6" />
 
         <p className="mt-10 text-ink-soft">
           Want to look at one car in depth?{" "}

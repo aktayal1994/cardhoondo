@@ -1,3 +1,4 @@
+import CarPicture, { PictureNote } from "../../components/CarPicture";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
@@ -114,6 +115,7 @@ export default async function CarsIndexPage() {
                             {[fuelList(c.fuels), `${c.sourceCount} reviews read`].filter(Boolean).join(", ")}
                           </span>
                         </span>
+                        <CarPicture carId={c.carId} name="" sizes="140px" className="w-[42%] max-w-[140px] shrink-0" />
                       </Link>
                     </li>
                   );
@@ -121,6 +123,8 @@ export default async function CarsIndexPage() {
               </ul>
             </section>
           ))}
+
+        <PictureNote className="mt-8" />
 
         <section className="mt-14 rounded-2xl border border-border bg-stage p-8 text-center">
           <h2 className="font-display text-xl font-bold text-stage-ink">Not sure which of these fits you?</h2>

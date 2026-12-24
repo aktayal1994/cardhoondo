@@ -1,3 +1,4 @@
+import CarPicture, { PictureNote } from "./CarPicture";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "./Breadcrumbs";
@@ -98,6 +99,14 @@ export default function TrioComparison({
           <p className="mt-3 text-sm text-ink-faint">
             Based on {cars.reduce((s, c) => s + c.claimCount, 0)} statements from {sources} owner and expert reviews
           </p>
+          <div className="mt-7 grid grid-cols-3 gap-3 sm:gap-6">
+            {cars.map((c) => (
+              <div key={c.carId} className="text-center">
+                <CarPicture carId={c.carId} name={c.name} sizes="(min-width: 640px) 240px, 30vw" priority />
+                <p className="mt-2 font-display text-sm font-bold text-ink sm:text-base">{c.model}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         <DecideCta
@@ -250,6 +259,8 @@ export default function TrioComparison({
             ))}
           </ul>
         </Section>
+
+        <PictureNote className="mt-4" />
 
         <Section title="Questions people ask">
           {faqs.map((f) => (

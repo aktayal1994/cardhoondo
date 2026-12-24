@@ -1,3 +1,4 @@
+import CarPicture from "../../../components/CarPicture";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -104,6 +105,7 @@ export default async function CarPage({ params }: Params) {
     name: `${name} review India: owner and expert verdict`,
     url: `${SITE_URL}/cars/${slug}`,
     inLanguage: "en-IN",
+    ...(carOgImage(data.carId) ? { image: `${SITE_URL}${carOgImage(data.carId)!.src}` } : {}),
     ...(data.updatedAt ? { dateModified: data.updatedAt } : {}),
     about: { "@type": "Car", name, brand: { "@type": "Brand", name: data.brand } },
     publisher: { "@type": "Organization", name: "CarDhoondo", url: SITE_URL },
@@ -440,10 +442,13 @@ export default async function CarPage({ params }: Params) {
                 <li key={c.carId}>
                   <Link
                     href={`/cars/${carIdToSlug(c.carId)}`}
-                    className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
+                    className="flex h-full items-center justify-between gap-3 rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
-                    <span className="font-display text-base font-bold text-ink">{c.name} review</span>
-                    <span className="mt-0.5 block text-sm text-ink-faint">{priceRangeText(c.priceMin, c.priceMax) ?? ""}</span>
+                    <span className="min-w-0">
+                      <span className="block font-display text-base font-bold text-ink">{c.name} review</span>
+                      <span className="mt-0.5 block text-sm text-ink-faint">{priceRangeText(c.priceMin, c.priceMax) ?? ""}</span>
+                    </span>
+                    <CarPicture carId={c.carId} name="" sizes="110px" className="w-[110px] shrink-0" />
                   </Link>
                 </li>
               ))}

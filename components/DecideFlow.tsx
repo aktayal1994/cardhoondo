@@ -8,6 +8,7 @@ import QuestionCard from "./QuestionCard";
 import { QUESTIONS, type QuestionDef } from "../lib/questions";
 import type { QuestionnaireAnswers } from "../lib/scoring/questionnaireWeights";
 import { useCatalogLoad } from "../lib/useCatalogOptions";
+import CarPicture, { PictureNote } from "./CarPicture";
 import { carDisplayName } from "../lib/cars/featured";
 import { fuelLabel } from "../lib/cars/format";
 import { formatOnRoad } from "../lib/format";
@@ -288,7 +289,8 @@ export default function DecideFlow() {
                       onClick={() => toggle(c.car_id)}
                       className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-wash"
                     >
-                      <span>
+                      <CarPicture carId={c.car_id} name="" sizes="72px" className="w-[72px] shrink-0" />
+                      <span className="min-w-0 flex-1">
                         <span className="font-semibold text-ink">{c.name}</span>
                         <span className="block text-xs text-ink-faint">
                           {c.fuels.join(", ")} {c.minPrice ? `· ${lakh(c.minPrice)}` : ""}
@@ -536,6 +538,7 @@ function ResultView({
             {STRENGTH_HEADLINE[headlineMatchup.strength](winner.model, runnerUp.model)}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-white/85">{STRENGTH_LINE[headlineMatchup.strength]}</p>
+          <CarPicture carId={winner.car_id} name={winner.name} sizes="(min-width: 640px) 320px, 80vw" className="mx-auto mt-6 w-full max-w-[20rem]" />
         </div>
       ) : winner ? (
         <div className="rounded-2xl bg-stage px-5 py-7 text-white sm:px-8 sm:py-9">
@@ -543,6 +546,7 @@ function ResultView({
           <h2 className="mt-2 font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance sm:text-[40px]">
             {pickedCount === 1 ? `Here's how the ${winner.model} fits you.` : `Only the ${winner.model} fits what you need.`}
           </h2>
+          <CarPicture carId={winner.car_id} name={winner.name} sizes="(min-width: 640px) 320px, 80vw" className="mx-auto mt-6 w-full max-w-[20rem]" />
         </div>
       ) : (
         <div className="rounded-2xl border border-border bg-paper-raised px-5 py-6">
@@ -660,7 +664,8 @@ function ResultView({
           Not sure about any of them? Find my car <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
-      <p className="mt-6 text-xs leading-relaxed text-ink-faint">
+      <PictureNote className="mt-6" />
+      <p className="mt-2 text-xs leading-relaxed text-ink-faint">
         Ranked with the same scoring as Find my car, using only owner and expert reviews. Prices are {result.price_city ?? "New Delhi"} on-road. No dealer or maker pays to change this.
       </p>
     </section>
@@ -715,6 +720,7 @@ function AreaList({
 function CarCard({ car, slug }: { car: DecideCar; slug?: string }) {
   return (
     <div className="rounded-2xl border border-border bg-paper-raised p-4 shadow-sm">
+      <CarPicture carId={car.car_id} name="" sizes="(min-width: 640px) 240px, 70vw" className="mx-auto mb-3 w-full max-w-[15rem]" />
       <p className="text-sm font-semibold text-ink-soft">#{car.rank} for you</p>
       <h3 className="mt-1 font-display text-lg font-bold text-ink">{car.name}</h3>
       <p className="mt-0.5 text-xs text-ink-faint">
@@ -778,6 +784,7 @@ function SuggestionCard({
   const lines = s.ahead.length > 0 ? s.ahead : null;
   return (
     <div className="mt-8 rounded-2xl border-2 border-accent-rust/40 bg-wash p-5 sm:p-6">
+      <CarPicture carId={s.car_id} name={s.name} sizes="(min-width: 640px) 220px, 70vw" className="mx-auto mb-3 w-full max-w-[15rem] sm:float-right sm:ml-5 sm:w-[220px]" />
       <p className="text-xs font-semibold text-accent-rust-soft">One more worth a look, if you&rsquo;re open to it</p>
       <h3 className="mt-1 font-display text-xl font-bold text-ink">{s.name}</h3>
       <p className="mt-0.5 text-xs text-ink-faint">

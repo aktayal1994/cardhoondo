@@ -1,5 +1,6 @@
 "use client";
 
+import CarPicture from "./CarPicture";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckCircle2, ClipboardPaste, Copy, MapPin, Plus, Send, X } from "lucide-react";
 import { isValidPhoneNumber, isValidPincode } from "../lib/validation";
@@ -261,6 +262,8 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
               </optgroup>
             ))}
           </select>
+
+          {carId && <CarPicture carId={carId} name="" sizes="240px" className="mx-auto w-full max-w-[15rem]" />}
 
           {carId && (
             <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className={inputClass} aria-label="Variant">

@@ -1,3 +1,4 @@
+import CarPicture, { PictureNote } from "../../../components/CarPicture";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -162,6 +163,14 @@ export default async function ComparisonPage({ params }: Params) {
         <p className="mt-3 text-sm text-ink-faint">
           Based on {a.claimCount + b.claimCount} statements from {sources} owner and expert reviews
         </p>
+        <div className="mt-7 grid grid-cols-2 gap-4 sm:gap-8">
+          {[a, b].map((c) => (
+            <div key={c.carId} className="text-center">
+              <CarPicture carId={c.carId} name={c.name} sizes="(min-width: 640px) 350px, 45vw" priority />
+              <p className="mt-2 font-display font-bold text-ink">{c.model}</p>
+            </div>
+          ))}
+        </div>
         </div>
 
         <DecideCta
@@ -277,17 +286,22 @@ export default async function ComparisonPage({ params }: Params) {
               <li key={c.carId}>
                 <Link
                   href={`/cars/${carIdToSlug(c.carId)}`}
-                  className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
+                  className="flex h-full items-center justify-between gap-3 rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                 >
-                  <span className="font-display text-base font-bold text-ink">{c.name} review</span>
-                  <span className="mt-0.5 block text-sm text-ink-faint">
-                    {c.claimCount} statements from {c.sourceCount} reviews
+                  <span className="min-w-0">
+                    <span className="block font-display text-base font-bold text-ink">{c.name} review</span>
+                    <span className="mt-0.5 block text-sm text-ink-faint">
+                      {c.claimCount} statements from {c.sourceCount} reviews
+                    </span>
                   </span>
+                  <CarPicture carId={c.carId} name="" sizes="110px" className="w-[110px] shrink-0" />
                 </Link>
               </li>
             ))}
           </ul>
         </Section>
+
+        <PictureNote className="mt-4" />
 
         <Section title={`${A} vs ${B} FAQs`}>
           {faqs.map((f) => (

@@ -752,3 +752,9 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - 594 new own-words rewrites (11,829 to 12,423); 16 corrected by hand. Two owners quoted "two stars" for the S-Presso; the checked result is 1 star, so those rewrites state no figure.
 - 17 new pages: all six for S-Presso and Kwid, mileage and reliability for Nexon and Magnite, reliability for Sonet. S-Presso and Kwid can now be recommended and appear in guides. Sitemap 667 to 684 URLs, all return 200.
 - Deployed from `cardhoondo-deploy`; the only site change is `lib/quotes/paraphrases.json`.
+
+## 2026-12-24: car pictures for all 89 cars, on every page that shows a car
+
+- Our own white illustrations (Gemini, redrawn from a reference photo, logos removed), each checked against its reference. The Swift was redrawn; its files are now `maruti-swift-v2*` so nobody keeps the cached old picture.
+- New `components/CarPicture.tsx`, used on home (desktop and phone), car list, car and owner-topic pages, comparisons, three-way comparisons, guides, results, side-by-side view, evidence, Compare my cars, quote check and shared shortlists. Pages with several cars carry one "our own illustrations" line.
+- Link previews of owner-topic pages now show the car; car pages name the picture in their structured data.

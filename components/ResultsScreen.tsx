@@ -12,6 +12,7 @@ import { confidenceLabel, verdictPhrase } from "../lib/verdict";
 import { formatOnRoad } from "../lib/format";
 import { facetLabel as niceFacetLabel } from "../lib/cars/labels";
 import { carCutout } from "../lib/cars/carPictures";
+import CarPicture, { PictureNote } from "./CarPicture";
 import FeedbackPrompt from "./FeedbackPrompt";
 import JourneyNextSteps from "./JourneyNextSteps";
 import ShareResultsButton from "./ShareResultsButton";
@@ -212,6 +213,8 @@ export default function ResultsScreen({
         </p>
       )}
 
+      <PictureNote className="mt-6" />
+
       <JourneyNextSteps current="exploring" />
 
       <button onClick={onRestart} className="mt-8 text-[15px] font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
@@ -254,11 +257,16 @@ function AtAGlance({
           const worst = leadEntry(watch);
           return (
             <a key={c.car_id} href={`#car-${c.car_id}`} className="block rounded-xl bg-paper p-4 transition hover:shadow-card">
-              <span className="flex items-baseline gap-2">
-                <span className="text-lg font-extrabold text-accent-rust-soft">{i + 1}</span>
-                <span className="text-lg font-bold leading-snug tracking-[-0.015em] text-ink">{carModelLabel(c)}</span>
+              <span className="flex items-center justify-between gap-3 sm:flex-col-reverse sm:items-stretch">
+                <span className="min-w-0">
+                  <span className="flex items-baseline gap-2">
+                    <span className="text-lg font-extrabold text-accent-rust-soft">{i + 1}</span>
+                    <span className="text-lg font-bold leading-snug tracking-[-0.015em] text-ink">{carModelLabel(c)}</span>
+                  </span>
+                  <span className="mt-0.5 block text-sm text-ink-soft">{formatOnRoad(c.price_on_road, c.price_city, c.price_basis)}</span>
+                </span>
+                <CarPicture carId={c.car_id} name="" priority sizes="(min-width: 640px) 220px, 120px" className="w-[120px] shrink-0 sm:mx-auto sm:w-full sm:max-w-[220px]" />
               </span>
-              <span className="mt-0.5 block text-sm text-ink-soft">{formatOnRoad(c.price_on_road, c.price_city, c.price_basis)}</span>
               {best && (
                 <span className="mt-3 flex gap-2 text-sm text-ink">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-positive" strokeWidth={2} aria-label="Best point" />

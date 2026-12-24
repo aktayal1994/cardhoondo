@@ -8,6 +8,7 @@ import type { ScoreResult, ScoreBreakdownItem } from "../lib/scoring/types";
 import { verdictPhrase, confidenceSentence } from "../lib/verdict";
 import { formatOnRoad } from "../lib/format";
 import { facetLabel, themeLabel } from "../lib/cars/labels";
+import CarPicture from "./CarPicture";
 import FeedbackPrompt from "./FeedbackPrompt";
 
 interface CarDetailData {
@@ -73,6 +74,7 @@ export default function CarDetail({ recommendationResultId, carId, fallbackLabel
         Back to shortlist
       </button>
 
+      <CarPicture carId={carId} name={fallbackLabel} sizes="(min-width: 640px) 260px, 70vw" priority className="mx-auto mt-4 w-full max-w-[17rem] sm:float-right sm:ml-6 sm:w-[260px]" />
       <h1 className="mt-4 font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[44px]">{data ? `${data.brand} ${data.car_model}` : fallbackLabel}</h1>
       {data && (
         <p className="mt-2 text-ink-soft">

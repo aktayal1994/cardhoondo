@@ -31,6 +31,8 @@ import WelcomeBackStrip from "../WelcomeBackStrip";
 import { CookieSettingsButton } from "../CookieBanner";
 import AppHome, { type HomeCar, type HomeComparison } from "../AppHome";
 import { BRAND_LOGOS } from "../../lib/brandLogos";
+import { carCutout } from "../../lib/cars/carPictures";
+import CarPicture, { PictureNote } from "../CarPicture";
 import { JOURNEY, type JourneyTool } from "../../lib/journey";
 import { trackEvent } from "../../lib/analytics";
 
@@ -761,13 +763,16 @@ function Cars({ cars, comparisons, carsCount }: { cars: HomeCar[]; comparisons: 
         <div className="rd-scroll -mx-5 mt-8 flex snap-x gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:overflow-visible sm:px-0 lg:grid-cols-4">
           {cars.map((car) => {
             const logo = BRAND_LOGOS[car.brand];
+            const carId = car.slug.replace(/-/g, "_");
             return (
               <Link key={car.slug} href={`/cars/${car.slug}`} className="group w-[62%] shrink-0 snap-start sm:w-auto">
                 <span className="relative flex aspect-[4/3] items-center justify-center rounded-[14px] bg-[var(--rd-wash)]">
                   <span className="rd-float absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold">
                     {car.sourceCount} reviews read
                   </span>
-                  {logo ? (
+                  {carCutout(carId) ? (
+                    <CarPicture carId={carId} name="" sizes="(min-width: 640px) 240px, 55vw" className="mt-6 w-[86%]" />
+                  ) : logo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={logo} alt="" className="h-12 w-20 object-contain" loading="lazy" />
                   ) : (
@@ -784,6 +789,8 @@ function Cars({ cars, comparisons, carsCount }: { cars: HomeCar[]; comparisons: 
         <Link href="/cars" className="mt-6 inline-block text-[15px] font-semibold underline underline-offset-4 sm:hidden">
           All {carsCount} cars
         </Link>
+
+        <PictureNote className="mt-6" />
 
         {comparisons.length > 0 && (
           <div className="mt-12 border-t border-border pt-8">

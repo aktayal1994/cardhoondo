@@ -1,3 +1,4 @@
+import CarPicture from "./CarPicture";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "./Breadcrumbs";
@@ -154,7 +155,9 @@ export default function CarTopicPage({
       <article className="mx-auto max-w-3xl px-6 py-12">
         <div className="page-band">
           <Breadcrumbs trail={[{ name: "Car reviews", href: "/cars" }, { name, href: `/cars/${slug}` }, { name: crumb }]} />
-          <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">
+          <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_240px] sm:items-center sm:gap-6">
+            <div>
+            <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">
             {kind === "mileage" ? (isEv ? "Owner range reports" : "Owner mileage reports") : "Owner and expert reviews"}
           </p>
           <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{h1}</h1>
@@ -167,6 +170,9 @@ export default function CarTopicPage({
               </>
             )}
           </p>
+            </div>
+            <CarPicture carId={car.carId} name={name} sizes="(min-width: 640px) 240px, 70vw" priority className="mx-auto mt-6 w-full max-w-[17rem] sm:mt-6" />
+          </div>
         </div>
 
         <p className="mt-6 text-lg leading-relaxed text-ink-soft">{intro(kind, topics, top)}</p>

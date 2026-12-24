@@ -1,3 +1,5 @@
+import CarPicture, { PictureNote } from "../../../components/CarPicture";
+import { carCutout } from "../../../lib/cars/carPictures";
 import type { Metadata } from "next";
 import { ownWords } from "../../../lib/quotes/paraphrase";
 import Image from "next/image";
@@ -130,7 +132,8 @@ export default async function SharedShortlistPage({ params }: Params) {
             </div>
           </section>
 
-          <p className="mt-6 text-xs text-ink-faint">
+          <PictureNote className="mt-6" />
+          <p className="mt-2 text-xs text-ink-faint">
             Shortlist made on {made}. Prices are on-road estimates from that day and may have changed; confirm with the dealer.
             CarDhoondo takes no payment from dealers or car makers.
           </p>
@@ -202,13 +205,17 @@ function PodiumCard({ car, reviewHref }: { car: SharedCar; reviewHref: string | 
         <RankBadge rank={car.rank} />
         {first && <span className="rounded-full bg-denim px-2.5 py-1 text-xs font-semibold text-white">Best match</span>}
       </div>
-      <div className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-full bg-charcoal-50 p-2.5">
-        {logo ? (
-          <Image src={logo} alt="" width={40} height={40} className="h-full w-full object-contain" />
-        ) : (
-          <Car className="h-6 w-6 text-ink-soft" />
-        )}
-      </div>
+      {carCutout(car.car_id) ? (
+        <CarPicture carId={car.car_id} name={carName(car)} sizes="(min-width: 640px) 260px, 70vw" priority={first} className="mx-auto mt-3 w-full max-w-[16rem]" />
+      ) : (
+        <div className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-full bg-charcoal-50 p-2.5">
+          {logo ? (
+            <Image src={logo} alt="" width={40} height={40} className="h-full w-full object-contain" />
+          ) : (
+            <Car className="h-6 w-6 text-ink-soft" />
+          )}
+        </div>
+      )}
       <h3 className="mt-3 font-display text-2xl font-bold text-ink">{car.car_model}</h3>
       <p className="text-xs text-ink-faint">
         {car.brand} · {car.variant_id}

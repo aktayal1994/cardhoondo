@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { RecommendOutput } from "../lib/scoring/recommend";
 import type { ScoreResult } from "../lib/scoring/types";
+import CarPicture from "./CarPicture";
 import { confidenceLabel, verdictPhrase } from "../lib/verdict";
 import { facetLabel } from "../lib/cars/labels";
 import { formatOnRoad, humanize } from "../lib/format";
@@ -82,6 +83,7 @@ export default function CompareView({ recommendationResultId, recommendOutput, o
               </th>
               {shortlist.map((c) => (
                 <th key={c.car_id} className="min-w-[180px] border-l border-border bg-paper-raised px-4 py-3 text-left align-top">
+                  <CarPicture carId={c.car_id} name="" sizes="170px" className="mb-2 w-full max-w-[170px]" />
                   <p className="font-display font-semibold text-ink">
                     {c.brand} {c.car_model}
                   </p>

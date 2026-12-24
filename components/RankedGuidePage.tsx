@@ -1,3 +1,4 @@
+import CarPicture, { PictureNote } from "./CarPicture";
 import Link from "next/link";
 import GuideLayout from "./GuideLayout";
 import type { CarFacetSummary, CarPageData } from "../lib/data/fetchCarPage";
@@ -147,6 +148,8 @@ export default async function RankedGuidePage({ guide }: { guide: RankedGuide })
         </>
       )}
 
+      <PictureNote />
+
       <h2>How we picked these</h2>
       <p>
         We ran our own recommender with the answers {guide.audience} typically gives: {guide.profile}. It is the same
@@ -228,6 +231,7 @@ function CarCard({ pick, rank, checks }: { pick: CarPick; rank: number; checks: 
 
   return (
     <li className="overflow-hidden rounded-2xl border border-border bg-paper p-5 sm:p-7">
+      <CarPicture carId={page.carId} name={name} sizes="(min-width: 640px) 230px, 70vw" className="mx-auto mb-4 w-full max-w-[17rem] sm:float-right sm:mb-3 sm:ml-5 sm:w-[230px]" />
       <div className="flex items-baseline gap-3">
         <span className="font-display text-3xl font-extrabold text-accent-rust-soft">{rank}</span>
         <h3 className="font-display text-xl font-bold text-ink">
@@ -242,7 +246,7 @@ function CarCard({ pick, rank, checks }: { pick: CarPick; rank: number; checks: 
       </p>
       <p className="mt-1 text-sm text-ink-faint">Based on {page.sourceCount} owner and expert reviews</p>
 
-      <dl className="mt-4 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+      <dl className="clear-both grid pt-4 gap-x-6 gap-y-2.5 sm:grid-cols-2">
         {checks.map((c) => {
           const f = facetOf(page, c.facet);
           return (
