@@ -10,8 +10,10 @@
  * are the cut-out's pixel size.
  */
 const CUTOUT_SIZES: Record<string, { width: number; height: number }> = {
+  byd_atto_3: { width: 900, height: 511 },
   byd_emax_7: { width: 900, height: 424 },
   citroen_basalt: { width: 900, height: 444 },
+  citroen_c3_aircross: { width: 900, height: 518 },
   citroen_c3x: { width: 900, height: 537 },
   force_gurkha: { width: 900, height: 703 },
   force_gurkha_5_door: { width: 900, height: 697 },
@@ -53,6 +55,7 @@ const CUTOUT_SIZES: Record<string, { width: number; height: number }> = {
   mahindra_xev_9s: { width: 900, height: 459 },
   mahindra_xuv400_ev: { width: 900, height: 539 },
   mahindra_xuv_3xo: { width: 900, height: 556 },
+  mahindra_xuv_3xo_ev: { width: 900, height: 498 },
   mahindra_xuv_7xo: { width: 900, height: 454 },
   maruti_alto_k10: { width: 900, height: 515 },
   maruti_baleno: { width: 900, height: 458 },
@@ -70,6 +73,7 @@ const CUTOUT_SIZES: Record<string, { width: number; height: number }> = {
   maruti_wagon_r: { width: 900, height: 550 },
   maruti_xl6: { width: 900, height: 498 },
   mg_astor: { width: 900, height: 554 },
+  mg_comet_ev: { width: 900, height: 608 },
   mg_hector: { width: 900, height: 484 },
   mg_hector_plus: { width: 900, height: 542 },
   mg_hector_tomahawk_ev: { width: 900, height: 472 },
@@ -101,8 +105,11 @@ const CUTOUT_SIZES: Record<string, { width: number; height: number }> = {
   tata_sierra: { width: 900, height: 500 },
   tata_sierra_ev: { width: 900, height: 511 },
   tata_tiago: { width: 900, height: 532 },
+  tata_tiago_ev: { width: 900, height: 523 },
   tata_tigor: { width: 900, height: 426 },
+  tata_tigor_ev: { width: 900, height: 452 },
   toyota_fortuner: { width: 900, height: 459 },
+  toyota_glanza: { width: 900, height: 462 },
   toyota_innova_crysta: { width: 900, height: 539 },
   toyota_innova_hycross: { width: 900, height: 480 },
   toyota_urban_cruiser_ebella: { width: 900, height: 446 },

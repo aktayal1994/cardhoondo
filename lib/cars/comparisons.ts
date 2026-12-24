@@ -212,6 +212,20 @@ export const RIVAL_PAIRS: [string, string][] = [
   ["honda_alpha", "maruti_e_vitara"],
   ["honda_alpha", "hyundai_creta_electric"],
   ["honda_alpha", "tata_curvv_ev"],
+  ["maruti_baleno", "toyota_glanza"],
+  ["toyota_glanza", "hyundai_i20"],
+  ["toyota_glanza", "tata_altroz"],
+  ["tata_tiago_ev", "tata_punch_ev"],
+  ["tata_tiago_ev", "mg_comet_ev"],
+  ["tata_tiago_ev", "tata_tigor_ev"],
+  ["tata_nexon_ev", "mahindra_xuv_3xo_ev"],
+  ["mahindra_xuv_3xo_ev", "tata_punch_ev"],
+  ["byd_atto_3", "hyundai_creta_electric"],
+  ["byd_atto_3", "maruti_e_vitara"],
+  ["byd_atto_3", "mg_zs_ev"],
+  ["hyundai_creta", "citroen_c3_aircross"],
+  ["citroen_c3_aircross", "maruti_grand_vitara"],
+  ["citroen_c3_aircross", "citroen_basalt"],
 ];
 
 /** Three-way pages (/compare/a-vs-b-vs-c): each car with its two closest

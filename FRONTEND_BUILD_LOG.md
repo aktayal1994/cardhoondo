@@ -788,3 +788,8 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - `LAUNCH_REVIEWS_ONLY`: Ebella and Alpha added (expert launch drives only); e Vitara removed (now has owner reviews up to 25,000 km).
 - e Vitara: refreshed prices and city prices, 5 new owner reviews (43 claims).
 - Paraphrases regenerated for the new remarks.
+
+## 24 Dec 2026: Seven more cars: Glanza, Tiago EV, Comet EV, Atto 3, XUV 3XO EV, Aircross (+ Tigor EV data)
+- Catalog, 25-city prices, pictures and fresh reviews for toyota_glanza (63 claims), tata_tiago_ev (73), mg_comet_ev (66), byd_atto_3 (68), mahindra_xuv_3xo_ev (67), citroen_c3_aircross (87; CarDekho now calls it "Aircross").
+- tata_tigor_ev added to the catalog with prices and a picture, but only 19 claims: below the publish bar, so no pages yet.
+- 14 rival head-to-heads added in comparisons.ts; Aircross BNCAP 5 stars in ncapRatings.json; new paraphrases.
