@@ -738,3 +738,17 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 - 644 new own-words rewrites (11,185 to 11,829): 39 written by hand after the Gemini call stalled, 14 corrected by hand.
 - None of the five had a review page before. 29 new pages; Bolero Neo Plus has no reliability page yet (too few owner remarks on breakdowns). Sitemap 638 to 667 URLs.
 - Deployed from `cardhoondo-deploy`; the only site change is `lib/quotes/paraphrases.json`.
+
+## 24 Dec 2026: new form and results layouts, fault fixes
+
+- Home page keeps the Denim design (small fixes: the Find my car button near the top on laptops, 12-question count, fresh fallback numbers).
+- Questionnaire, results, evidence, compare, /decide, quote check, car, compare, guide and shared pages have new layouts in denim and white. One shared top bar: `components/SiteHeader.tsx`. Results start with an at-a-glance strip; topics with under 3 reviews say "Early sign".
+- Colours are still tokens in `app/globals.css`; `.rd-btn-line` and a visible keyboard focus ring were added.
+- Faults fixed: security headers, rate limits on more routes, stricter input checks in `/api/recommend` and `/api/writeup`, timeouts on Gemini and Supabase, last good data kept if the database stalls, results survive a refresh, own 404 and error pages, patched packages.
+
+## 2026-12-24: S-Presso, Kwid, Nexon, Magnite and Sonet owner reviews
+
+- Claims: S-Presso 0 to 175 (12 videos), Kwid 0 to 108 (8), Nexon 63 to 170 (17), Magnite 88 to 193 (20), Sonet 108 to 211 (20). Imported with the Maruti, Renault, Tata, Nissan and Kia brand scores.
+- 594 new own-words rewrites (11,829 to 12,423); 16 corrected by hand. Two owners quoted "two stars" for the S-Presso; the checked result is 1 star, so those rewrites state no figure.
+- 17 new pages: all six for S-Presso and Kwid, mileage and reliability for Nexon and Magnite, reliability for Sonet. S-Presso and Kwid can now be recommended and appear in guides. Sitemap 667 to 684 URLs, all return 200.
+- Deployed from `cardhoondo-deploy`; the only site change is `lib/quotes/paraphrases.json`.
