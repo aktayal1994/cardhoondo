@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { UserRound } from "lucide-react";
 import { isValidPhoneNumber, isValidPincode } from "../lib/validation";
 import { CURRENT_NOTICE_VERSION } from "../lib/consent";
 import ConsentNotice from "./ConsentNotice";
@@ -82,26 +81,23 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
   }
 
   return (
-    <div className="animate-fade-up-blur mx-auto max-w-lg px-4 py-12 sm:px-6">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-charcoal-800/70">
-          <UserRound className="h-4.5 w-4.5 text-accent-rust-soft" strokeWidth={1.75} />
-        </div>
+    <div className="animate-fade-up-blur mx-auto max-w-lg px-4 py-8 sm:px-6 sm:py-12">
+      <div>
         <div>
-          <h2 className="font-display text-xl font-semibold text-ink">
-            {confirmOnly ? "Welcome back — same details?" : "Almost there — a few details"}
+          <h2 className="font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[38px]">
+            {confirmOnly ? "Welcome back. Same details?" : "Almost there, just a few details"}
           </h2>
-          <p className="mt-1 text-sm text-ink-soft">
+          <p className="mt-3 text-ink-soft">
             We use these to tailor your shortlist to your city and to get back to you about it.
           </p>
         </div>
       </div>
 
       {confirmOnly && (
-        <div className="mt-6 ml-12 rounded-xl border border-border bg-paper-raised px-4 py-3 text-sm">
+        <div className="mt-6 rounded-xl border border-border bg-paper-raised px-4 py-3 text-sm">
           <p className="font-medium text-ink">{name}</p>
           <p className="mt-0.5 text-ink-soft">
-            Pincode {pincode} · Phone {maskPhone(phone)}
+            Pincode {pincode}, phone {maskPhone(phone)}
           </p>
           <button
             type="button"
@@ -113,9 +109,9 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
         </div>
       )}
 
-      <div className={`mt-6 ml-12 space-y-4 ${confirmOnly ? "hidden" : ""}`}>
+      <div className={`mt-6 space-y-4 ${confirmOnly ? "hidden" : ""}`}>
         <div>
-          <label htmlFor="intro-name" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="intro-name" className="mb-1.5 block text-[15px] font-semibold text-ink">
             What should we call you?
           </label>
           <input
@@ -126,7 +122,7 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
             aria-invalid={nameError}
-            className={`w-full rounded-xl border bg-paper-raised px-4 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none ${
+            className={`w-full rounded-xl border-2 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-faint focus:outline-none ${
               nameError ? "border-negative" : "border-border transition focus:border-accent-rust/70 focus:shadow-glow-sm"
             }`}
           />
@@ -134,7 +130,7 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
         </div>
 
         <div>
-          <label htmlFor="intro-pincode" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="intro-pincode" className="mb-1.5 block text-[15px] font-semibold text-ink">
             Pincode
           </label>
           <input
@@ -147,7 +143,7 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
             onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="6-digit pincode"
             aria-invalid={pincodeError}
-            className={`w-full rounded-xl border bg-paper-raised px-4 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none ${
+            className={`w-full rounded-xl border-2 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-faint focus:outline-none ${
               pincodeError ? "border-negative" : "border-border transition focus:border-accent-rust/70 focus:shadow-glow-sm"
             }`}
           />
@@ -159,7 +155,7 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
         </div>
 
         <div>
-          <label htmlFor="intro-phone" className="mb-1.5 block text-sm font-medium text-ink">
+          <label htmlFor="intro-phone" className="mb-1.5 block text-[15px] font-semibold text-ink">
             Phone number
           </label>
           <input
@@ -172,7 +168,7 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
             onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
             placeholder="10-digit mobile number"
             aria-invalid={phoneError}
-            className={`w-full rounded-xl border bg-paper-raised px-4 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none ${
+            className={`w-full rounded-xl border-2 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-faint focus:outline-none ${
               phoneError ? "border-negative" : "border-border transition focus:border-accent-rust/70 focus:shadow-glow-sm"
             }`}
           />
@@ -189,13 +185,13 @@ export default function IntroStep({ initialValues, savedContact, onContinue, eve
         </div>
       </div>
 
-      <ConsentNotice className="mt-6 ml-12" />
+      <ConsentNotice className="mt-6" />
 
-      <div className="mt-5 ml-12">
+      <div className="mt-5">
         <button
           type="button"
           onClick={handleContinue}
-          className="rounded-lg bg-accent-rust px-8 py-3.5 text-base font-semibold text-stage shadow-glow-sm transition hover:brightness-110 active:scale-[0.98]"
+          className="w-full rounded-lg bg-accent-rust px-8 py-3.5 text-base font-bold sm:w-auto text-stage shadow-glow-sm transition hover:brightness-110 active:scale-[0.98]"
         >
           Agree and continue
         </button>

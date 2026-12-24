@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import { Fragment } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, MinusCircle, Scale as ScaleIcon, IndianRupee, ArrowLeftRight, Undo2, Heart, Info } from "lucide-react";
 import { ALL_FACETS } from "../lib/scoring/questionnaireWeights";
@@ -10,6 +11,7 @@ import type { ScoreBreakdownItem } from "../lib/scoring/types";
 import { confidenceLabel, verdictPhrase } from "../lib/verdict";
 import { formatOnRoad } from "../lib/format";
 import { facetLabel as niceFacetLabel } from "../lib/cars/labels";
+import { carCutout } from "../lib/cars/carPictures";
 import FeedbackPrompt from "./FeedbackPrompt";
 import JourneyNextSteps from "./JourneyNextSteps";
 import ShareResultsButton from "./ShareResultsButton";
@@ -33,6 +35,8 @@ interface ResultsScreenProps {
 }
 
 const TOTAL_FACETS = ALL_FACETS.length;
+/** Below this many reviews a topic is shown as an early sign, not a verdict. */
+const THIN_BELOW = 3;
 
 // How each review theme reads after "cars known for ...".
 const LOVE_THEME_PHRASES: Record<string, string> = {
@@ -118,7 +122,7 @@ export default function ResultsScreen({
         <div className="text-left">{hiddenStrip}</div>
         <button
           onClick={onRestart}
-          className="mt-6 rounded-full border border-border px-6 py-3 text-sm font-medium text-ink-soft transition hover:border-accent-rust/50 hover:text-ink"
+          className="mt-6 rounded-xl border border-border px-6 py-3 text-sm font-medium text-ink-soft transition hover:border-accent-rust/50 hover:text-ink"
         >
           Try different answers
         </button>
@@ -127,39 +131,25 @@ export default function ResultsScreen({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-ink">Your shortlist</h1>
-            <button onClick={onRestart} className="mt-1 text-sm text-ink-faint underline decoration-dotted underline-offset-4 hover:text-ink-soft">
-              Start over
-            </button>
-          </div>
-          <ShareResultsButton
-            recommendationResultId={recommendationResultId}
-            shortlistKey={shortlist.map((c) => c.car_id).join(",")}
-            ready={!!writeup || writeupError}
-          />
+    <main className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-5xl">Your shortlist</h1>
+          <p className="mt-3 max-w-[52ch] text-lg text-ink-soft">
+            {shortlist.length === 1 ? "One car" : `${shortlist.length} cars`} matched your answers with enough evidence to rank
+            confidently.
+          </p>
         </div>
-        <p className="mt-1 text-ink-soft">
-          {shortlist.length === 1 ? "One car" : `${shortlist.length} cars`} matched your answers with enough evidence
-          to rank confidently.
-        </p>
-      </motion.div>
+        <ShareResultsButton
+          recommendationResultId={recommendationResultId}
+          shortlistKey={shortlist.map((c) => c.car_id).join(",")}
+          ready={!!writeup || writeupError}
+        />
+      </div>
 
-      {/* Moved up from the very bottom of the page -- a prompt only the
-          most engaged scrollers ever saw was structurally undercounting
-          how the recommendation actually landed. Right after the intro
-          line means every visitor sees it before deciding whether to read
-          on, not just the ones who make it through all 3 cards. */}
       {recommendOutput.body_type_relaxed && (
-        <p className="mt-6 flex items-start gap-2 rounded-[14px] border border-accent-rust/30 bg-accent-rust/5 p-4 text-sm text-ink">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-rust" strokeWidth={1.75} />
+        <p className="mt-6 flex items-start gap-2 rounded-2xl bg-wash p-4 text-[15px] text-ink">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent-rust-soft" strokeWidth={1.75} />
           <span>
             No {joinWithOr(recommendOutput.body_type_relaxed.wanted)} fits the rest of your answers, so these are
             the closest cars of any shape. Change your budget, fuel or seats to see one.
@@ -167,71 +157,132 @@ export default function ResultsScreen({
         </p>
       )}
 
-      {topSlot}
+      {shortlist.length > 1 && <AtAGlance cars={shortlist} writeups={writeupByCarId} onCompare={onCompare} />}
 
-      <FeedbackPrompt recommendationResultId={recommendationResultId} />
+      {topSlot}
 
       {hiddenStrip}
 
       {recommendOutput.brand_love && (
-        <p className="mt-8 flex items-start gap-2 text-sm text-ink-soft">
+        <p className="mt-6 flex items-start gap-2 text-[15px] text-ink-soft">
           <Heart className="mt-0.5 h-4 w-4 shrink-0 text-accent-rust-soft" strokeWidth={1.75} />
           <span>{brandLoveSentence(recommendOutput.brand_love)}</span>
         </p>
       )}
 
-      {/* Phones can't hover for the button's tooltip, so say what it does up front. */}
-      {shortlist.length > 0 && hiddenCars.length === 0 && (
-        <p className="mt-8 flex items-start gap-2 text-sm text-ink-soft">
-          <ArrowLeftRight className="mt-0.5 h-4 w-4 shrink-0 text-accent-rust-soft" strokeWidth={1.75} />
-          <span>
-            Not keen on one of these? Tap <span className="font-medium text-ink">Show next best</span> on that car and
-            we'll swap in the next best match for you. You can always bring it back.
-          </span>
-        </p>
-      )}
-
-      <div className="mt-6 space-y-6">
+      <div className="mt-8 space-y-6">
         {shortlist.map((candidate, idx) => (
-          <ResultCard
-            key={candidate.car_id}
-            rank={idx + 1}
-            candidate={candidate}
-            writeupCar={writeupByCarId.get(candidate.car_id) ?? null}
-            writeupPending={!writeup && !writeupError}
-            writeupError={writeupError}
-            onSelect={() => onSelectCar(candidate.car_id)}
-            onHide={() => onHideCar(candidate.car_id)}
-            hideBusy={hidingCarId !== null}
-            hiding={hidingCarId === candidate.car_id}
-          />
+          <Fragment key={candidate.car_id}>
+            <ResultCard
+              rank={idx + 1}
+              candidate={candidate}
+              writeupCar={writeupByCarId.get(candidate.car_id) ?? null}
+              writeupPending={!writeup && !writeupError}
+              onSelect={() => onSelectCar(candidate.car_id)}
+              onHide={() => onHideCar(candidate.car_id)}
+              hideBusy={hidingCarId !== null}
+              hiding={hidingCarId === candidate.car_id}
+            />
+            {/* Asked right after the top match: early enough that most visitors
+                still see it, but only once there is something to react to. */}
+            {idx === 0 && (
+              <>
+                {hiddenCars.length === 0 && (
+                  <p className="text-[15px] leading-relaxed text-ink-soft">
+                    Not keen on one of these? Tap <span className="font-semibold text-ink">Show next best</span> on that car
+                    and we&apos;ll swap in the next best match for you. You can always bring it back.
+                  </p>
+                )}
+                <FeedbackPrompt recommendationResultId={recommendationResultId} />
+              </>
+            )}
+          </Fragment>
         ))}
       </div>
 
-      {shortlist.length > 1 && (
-        <button
-          onClick={onCompare}
-          className="mt-8 flex w-full items-center justify-center gap-2 rounded-full border border-border bg-paper-raised py-3 text-sm font-medium text-ink transition hover:border-accent-rust/50"
-        >
-          <ScaleIcon className="h-4 w-4" strokeWidth={1.75} />
-          Compare these cars side by side
-        </button>
-      )}
-
       {writeup?.closing_note && (
-        <p className="mt-6 rounded-xl border border-border bg-charcoal-800/40 p-4 text-sm text-ink-soft">{writeup.closing_note}</p>
+        <p className="mt-8 rounded-2xl bg-wash p-5 leading-relaxed text-ink">{writeup.closing_note}</p>
       )}
 
       {cars_skipped_no_review_data.length > 0 && (
-        <p className="mt-6 text-sm text-ink-faint">
+        <p className="mt-6 text-sm leading-relaxed text-ink-faint">
           {cars_skipped_no_review_data.length === 1 ? "One other car" : `${cars_skipped_no_review_data.length} other cars`} matched
-          your budget and filters but don't have enough review data yet to rank confidently, so we left {cars_skipped_no_review_data.length === 1 ? "it" : "them"} out
-          rather than guess.
+          your budget and filters but don&apos;t have enough review data yet to rank confidently, so we left{" "}
+          {cars_skipped_no_review_data.length === 1 ? "it" : "them"} out rather than guess.
         </p>
       )}
 
       <JourneyNextSteps current="exploring" />
+
+      <button onClick={onRestart} className="mt-8 text-[15px] font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">
+        Start over with new answers
+      </button>
     </main>
+  );
+}
+
+type AnyEntry = WriteupFacetEntry | ScoreBreakdownItem;
+
+const countOf = (e: AnyEntry) => Math.max(1, Math.round(e.claim_count));
+
+/** The best-evidenced entry: one with 3+ reviews if there is any, else the first. */
+function leadEntry(entries: AnyEntry[]): AnyEntry | undefined {
+  return entries.find((e) => countOf(e) >= THIN_BELOW) ?? entries[0];
+}
+
+function entriesFor(c: RecommendCandidate, w: WriteupCarOutput | null | undefined) {
+  const { positive, negative } = fallbackEntries(c.top_contributors);
+  return { likes: (w?.reasons_to_like ?? positive) as AnyEntry[], watch: (w?.watch_outs ?? negative) as AnyEntry[] };
+}
+
+/** The whole answer on one screen: price, best point and main watch-out per car. */
+function AtAGlance({
+  cars,
+  writeups,
+  onCompare,
+}: {
+  cars: RecommendCandidate[];
+  writeups: Map<string, WriteupCarOutput>;
+  onCompare: () => void;
+}) {
+  return (
+    <section aria-label="Your cars at a glance" className="mt-8 rounded-2xl bg-wash p-2">
+      <div className={`grid gap-2 ${cars.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+        {cars.map((c, i) => {
+          const { likes, watch } = entriesFor(c, writeups.get(c.car_id));
+          const best = leadEntry(likes);
+          const worst = leadEntry(watch);
+          return (
+            <a key={c.car_id} href={`#car-${c.car_id}`} className="block rounded-xl bg-paper p-4 transition hover:shadow-card">
+              <span className="flex items-baseline gap-2">
+                <span className="text-lg font-extrabold text-accent-rust-soft">{i + 1}</span>
+                <span className="text-lg font-bold leading-snug tracking-[-0.015em] text-ink">{carModelLabel(c)}</span>
+              </span>
+              <span className="mt-0.5 block text-sm text-ink-soft">{formatOnRoad(c.price_on_road, c.price_city, c.price_basis)}</span>
+              {best && (
+                <span className="mt-3 flex gap-2 text-sm text-ink">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-positive" strokeWidth={2} aria-label="Best point" />
+                  {niceFacetLabel(best.facet)}
+                </span>
+              )}
+              {worst && (
+                <span className="mt-1.5 flex gap-2 text-sm text-ink">
+                  <MinusCircle className="mt-0.5 h-4 w-4 shrink-0 text-negative" strokeWidth={2} aria-label="Watch out for" />
+                  {niceFacetLabel(worst.facet)}
+                </span>
+              )}
+            </a>
+          );
+        })}
+      </div>
+      <button
+        onClick={onCompare}
+        className="flex w-full items-center justify-center gap-2 px-3 pb-2 pt-4 text-[15px] font-bold text-ink underline-offset-4 hover:underline"
+      >
+        <ScaleIcon className="h-4 w-4" strokeWidth={2} />
+        Compare these cars side by side
+      </button>
+    </section>
   );
 }
 
@@ -240,7 +291,6 @@ function ResultCard({
   candidate,
   writeupCar,
   writeupPending,
-  writeupError,
   onSelect,
   onHide,
   hideBusy,
@@ -250,95 +300,91 @@ function ResultCard({
   candidate: RecommendCandidate;
   writeupCar: WriteupCarOutput | null;
   writeupPending: boolean;
-  writeupError: boolean;
   onSelect: () => void;
   onHide: () => void;
   hideBusy: boolean;
   hiding: boolean;
 }) {
-  const coveragePct = Math.round((candidate.facets_with_data / TOTAL_FACETS) * 100);
   const confidence = writeupCar?.confidence_label ?? confidenceLabel(candidate.coverage_ratio);
-  const { positive, negative } = fallbackEntries(candidate.top_contributors);
+  const { likes, watch } = entriesFor(candidate, writeupCar);
+  const top = rank === 1;
+  const picture = carCutout(candidate.car_id);
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: (rank - 1) * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className={`rounded-[20px] border border-border bg-paper-raised p-5 shadow-card transition-opacity sm:p-6 ${hiding ? "opacity-50" : ""}`}
+    <article
+      id={`car-${candidate.car_id}`}
+      className={`scroll-mt-24 overflow-hidden rounded-2xl bg-paper transition-opacity ${
+        top ? "shadow-card ring-2 ring-denim" : "border border-border"
+      } ${hiding ? "opacity-50" : ""}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-rust font-mono text-xs font-medium text-charcoal-950 shadow-glow-sm">
-            {rank}
-          </span>
-          <span className="rounded-full border border-border bg-charcoal-800/60 px-3 py-1 text-xs font-medium text-ink-soft">{confidence}</span>
+      <div className={top ? "bg-stage px-5 py-6 sm:px-8 sm:py-8" : "px-5 pt-6 sm:px-8 sm:pt-8"}>
+        <div className={picture ? "grid items-center gap-5 sm:grid-cols-[1.2fr_0.8fr]" : undefined}>
+          <div>
+            <p className={`text-[15px] font-bold ${top ? "text-accent-rust" : "text-accent-rust-soft"}`}>
+              {top ? "Your best match" : `Number ${rank} for you`}
+            </p>
+            <h2 className={`mt-1 font-display font-extrabold leading-[1.08] tracking-[-0.03em] text-ink ${top ? "text-[32px] sm:text-[44px]" : "text-[26px] sm:text-[32px]"}`}>
+              {carModelLabel(candidate)}
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              {candidate.variant_id}, <span className="font-semibold text-ink">{formatOnRoad(candidate.price_on_road, candidate.price_city, candidate.price_basis)}</span>
+            </p>
+          </div>
+          {picture && (
+            <Image src={picture.src} width={picture.width} height={picture.height} alt={`${carModelLabel(candidate)} (illustration)`} sizes="(min-width: 640px) 320px, 90vw" className="h-auto w-full" />
+          )}
         </div>
-        <button
-          onClick={onHide}
-          disabled={hideBusy}
-          title="Hide this car and show the next best match"
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:border-accent-rust/50 hover:text-ink disabled:cursor-wait disabled:opacity-60"
-        >
-          <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-          {hiding ? "Swapping…" : "Show next best"}
-        </button>
       </div>
 
-      <h2 className="mt-3 font-display text-xl font-semibold text-ink">{carModelLabel(candidate)}</h2>
-      <p className="text-sm text-ink-faint">
-        {candidate.variant_id} · {formatOnRoad(candidate.price_on_road, candidate.price_city, candidate.price_basis)}
-      </p>
+      <div className="px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-6">
+        {writeupCar ? (
+          <>
+            <p className="max-w-[60ch] text-xl font-bold leading-snug tracking-[-0.015em] text-ink">{writeupCar.headline}</p>
+            <p className="mt-3 max-w-[68ch] leading-relaxed text-ink-soft">{writeupCar.narrative}</p>
+          </>
+        ) : writeupPending ? (
+          <div className="space-y-2.5" aria-hidden>
+            <div className="h-5 w-4/5 animate-pulse rounded bg-charcoal-800" />
+            <div className="h-4 w-full animate-pulse rounded bg-charcoal-800" />
+            <div className="h-4 w-3/5 animate-pulse rounded bg-charcoal-800" />
+          </div>
+        ) : (
+          <p className="text-ink-soft">
+            Here&apos;s what the review evidence itself shows for this car (the written summary isn&apos;t available right now):
+          </p>
+        )}
 
-      <div className="mt-4">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-charcoal-800">
-          <motion.div
-            className="h-full rounded-full bg-accent-rust"
-            initial={{ width: 0 }}
-            animate={{ width: `${coveragePct}%` }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          />
+        <div className={`mt-6 grid gap-4 ${likes.length > 0 && watch.length > 0 ? "md:grid-cols-2" : ""}`}>
+          <FacetList label="Reasons to like" tone="positive" entries={likes} />
+          <FacetList label="Watch-outs" tone="negative" entries={watch} />
         </div>
-        <p className="mt-1.5 font-mono text-xs text-ink-faint">
-          {candidate.facets_with_data} of {TOTAL_FACETS} review factors covered
+
+        <p className="mt-5 text-sm text-ink-faint">
+          {confidence}. Reviews cover {candidate.facets_with_data} of the {TOTAL_FACETS} things we check.
         </p>
-      </div>
 
-      {writeupCar ? (
-        <>
-          <p className="mt-4 font-medium text-ink">{writeupCar.headline}</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{writeupCar.narrative}</p>
-        </>
-      ) : writeupPending ? (
-        <div className="mt-4 space-y-2" aria-hidden>
-          <div className="h-3.5 w-4/5 animate-pulse rounded bg-charcoal-800" />
-          <div className="h-3.5 w-full animate-pulse rounded bg-charcoal-800" />
-          <div className="h-3.5 w-3/5 animate-pulse rounded bg-charcoal-800" />
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button onClick={onSelect} className={`rd-btn ${top ? "" : "rd-btn-line"}`}>
+            See the full evidence
+          </button>
+          <button
+            onClick={onHide}
+            disabled={hideBusy}
+            title="Hide this car and show the next best match"
+            className="flex h-12 items-center gap-2 rounded-xl px-3 text-[15px] font-semibold text-ink-soft transition hover:bg-wash hover:text-ink disabled:cursor-wait disabled:opacity-60"
+          >
+            <ArrowLeftRight className="h-4 w-4" strokeWidth={2} />
+            {hiding ? "Swapping…" : "Show next best"}
+          </button>
+          <Link
+            href={`/quotation?car=${encodeURIComponent(candidate.car_id)}&variant=${encodeURIComponent(candidate.variant_id)}`}
+            className="flex min-h-12 items-center gap-2 rounded-xl px-3 text-[15px] font-semibold text-ink-soft transition hover:bg-wash hover:text-ink"
+          >
+            <IndianRupee className="h-4 w-4 shrink-0" strokeWidth={2} /> Got a dealer quote? Check it
+          </Link>
         </div>
-      ) : (
-        <p className="mt-4 text-sm text-ink-soft">
-          Here's what the review evidence itself shows for this car (the written summary isn't available right now):
-        </p>
-      )}
-
-      <FacetList label="Reasons to like" tone="positive" entries={writeupCar?.reasons_to_like ?? positive} />
-      <FacetList label="Watch-outs" tone="negative" entries={writeupCar?.watch_outs ?? negative} />
-
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button
-          onClick={onSelect}
-          className="text-sm font-medium text-accent-rust-soft underline decoration-dotted underline-offset-4 hover:text-accent-rust"
-        >
-          See full evidence for this car →
-        </button>
-        <Link
-          href={`/quotation?car=${encodeURIComponent(candidate.car_id)}&variant=${encodeURIComponent(candidate.variant_id)}`}
-          className="flex items-center gap-1 text-sm font-medium text-ink-soft underline decoration-dotted underline-offset-4 hover:text-ink"
-        >
-          <IndianRupee className="h-3.5 w-3.5" strokeWidth={1.75} /> Got a dealer quote? See where you can save
-        </Link>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
@@ -394,35 +440,27 @@ function HiddenCarsStrip({
   );
 }
 
-function FacetList({
-  label,
-  tone,
-  entries,
-}: {
-  label: string;
-  tone: "positive" | "negative";
-  entries: (WriteupFacetEntry | ScoreBreakdownItem)[];
-}) {
+function FacetList({ label, tone, entries }: { label: string; tone: "positive" | "negative"; entries: AnyEntry[] }) {
   if (entries.length === 0) return null;
-  const Icon = tone === "positive" ? CheckCircle2 : MinusCircle;
-  const colorClass = tone === "positive" ? "text-positive" : "text-negative";
-
+  const good = tone === "positive";
+  const Icon = good ? CheckCircle2 : MinusCircle;
   return (
-    <div className="mt-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{label}</p>
-      <ul className="mt-2 space-y-2">
+    <div className={`rounded-2xl p-4 sm:p-5 ${good ? "bg-positive-bg" : "bg-negative-bg"}`}>
+      <h3 className={`text-[15px] font-bold ${good ? "text-positive" : "text-negative"}`}>{label}</h3>
+      <ul className="mt-3 space-y-3">
         {entries.map((entry) => {
-          const isWriteupEntry = "verdict" in entry;
-          const facetLabel = niceFacetLabel(entry.facet);
-          const verdict = isWriteupEntry ? entry.verdict : verdictPhrase(entry.score);
+          const verdict = "verdict" in entry ? entry.verdict : verdictPhrase(entry.score);
           // Older saved results can hold a weighted (fractional) count.
-          const claimCount = Math.max(1, Math.round(entry.claim_count));
+          const n = countOf(entry);
           return (
-            <li key={entry.facet} className="flex gap-2 text-sm">
-              <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${colorClass}`} strokeWidth={1.75} />
-              <span className="text-ink-soft">
-                <span className="font-medium text-ink">{facetLabel}</span>: {verdict.toLowerCase()} ({claimCount}{" "}
-                {claimCount === 1 ? "review" : "reviews"})
+            <li key={entry.facet} className="flex gap-2.5">
+              <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${good ? "text-positive" : "text-negative"}`} strokeWidth={1.75} />
+              <span>
+                <span className="block font-semibold leading-snug text-ink">{niceFacetLabel(entry.facet)}</span>
+                {/* One or two reviews are not a verdict: say so instead of "strongly". */}
+                <span className="block text-sm text-ink-soft">
+                  {n < THIN_BELOW ? `Early sign, only ${n} ${n === 1 ? "review" : "reviews"}` : `${verdict}, ${n} reviews`}
+                </span>
               </span>
             </li>
           );

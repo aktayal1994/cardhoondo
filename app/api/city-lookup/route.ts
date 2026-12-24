@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
       cached: r.cached,
     });
   } catch (err) {
-    return NextResponse.json({ error: "Lookup failed", detail: (err as Error).message }, { status: 500 });
+    console.error("city lookup failed:", (err as Error).message);
+    return NextResponse.json({ error: "Lookup failed" }, { status: 500 });
   }
 }

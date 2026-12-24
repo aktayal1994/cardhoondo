@@ -11,12 +11,13 @@ import CompareView from "./CompareView";
 import SaveSearchPrompt from "./SaveSearchPrompt";
 import SavedSearchBanner from "./SavedSearchBanner";
 import AuthSheet from "./AuthSheet";
-import { loadQuestionnaireState, clearQuestionnaireState, saveAnswers } from "../lib/questionnaireStore";
+import SiteHeader from "./SiteHeader";
+import { loadQuestionnaireState, clearQuestionnaireState, saveAnswers, saveResult, loadResult } from "../lib/questionnaireStore";
 import { isSectionComplete } from "../lib/questions";
 import { HIDDEN_CARS_KEY, type RecommendOutput } from "../lib/scoring/recommend";
 import type { WriteupOutput } from "../lib/llm/writeup";
 import { trackEvent } from "../lib/analytics";
-import { savePendingClaim, type PendingClaim } from "../lib/auth/pendingClaim";
+import { loadPendingClaim, savePendingClaim, type PendingClaim } from "../lib/auth/pendingClaim";
 import type { Persona } from "../lib/persona/derivePersona";
 import type { SavedSearchItem, ShortlistDiff } from "../lib/saved/items";
 
@@ -42,10 +43,11 @@ export type ResultsSource = { kind: "fresh" } | { kind: "saved"; id: string };
  *  - "saved": a saved search reopened from an account; the server re-runs the
  *    recommender on the stored answers and reports what changed.
  */
-export default function ResultsFlow({ source }: { source: ResultsSource }) {
+function ResultsFlowInner({ source, onBusyChange }: { source: ResultsSource; onBusyChange?: (busy: boolean) => void }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("loading");
   const submitted = useRef(false);
+  const responseId = useRef<string | null>(null);
 
   const [recommendOutput, setRecommendOutput] = useState<RecommendOutput | null>(null);
   const [recommendationResultId, setRecommendationResultId] = useState<string | null>(null);
@@ -100,6 +102,20 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
       return;
     }
 
+    // Refresh or "back" with nothing changed: show the shortlist they already
+    // have. Submitting again would store a duplicate and count a second view.
+    const previous = loadResult();
+    if (previous) {
+      responseId.current = previous.response_id;
+      setRecommendOutput(previous.output);
+      setRecommendationResultId(previous.result_id);
+      const pending = loadPendingClaim();
+      if (pending?.response_id === previous.response_id) setClaim(pending);
+      if (previous.output.shortlist.length > 0) fetchWriteup(previous.result_id);
+      setStep("results");
+      return;
+    }
+
     setStep("thinking");
     try {
       const res = await fetch("/api/recommend", {
@@ -121,6 +137,10 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
       setRecommendOutput(json);
       setRecommendationResultId(json.recommendation_result_id);
       setRecommendReady(true);
+      responseId.current = json.questionnaire_response_id;
+      // Only the shortlist itself is kept; the claim token has its own store.
+      const { claim_token: _token, persona: _persona, ...output } = json;
+      saveResult({ response_id: json.questionnaire_response_id, result_id: json.recommendation_result_id }, output);
 
       // Keep the secret that lets this browser save this search later.
       if (json.claim_token && json.persona) {
@@ -143,7 +163,7 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
       });
       if (json.shortlist.length === 0) trackEvent("recommendation_empty");
 
-      fetchWriteup(json.recommendation_result_id);
+      if (json.shortlist.length > 0) fetchWriteup(json.recommendation_result_id);
     } catch {
       setStep("error");
     }
@@ -224,6 +244,7 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
       // keep the hidden list there too.
       if (source.kind === "fresh") {
         saveAnswers({ [HIDDEN_CARS_KEY]: (json.hidden_cars ?? []).map((c) => c.car_id) }, []);
+        if (responseId.current) saveResult({ response_id: responseId.current, result_id: recommendationResultId }, json);
       }
       if (json.shortlist.length > 0) fetchWriteup(recommendationResultId);
     } catch {
@@ -233,19 +254,29 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
     }
   }
 
+  // Runs the same request again. The answers are still stored, so a passing
+  // network or server problem never costs anyone their 12 answers.
+  function retry() {
+    if (source.kind === "fresh") void submitFresh();
+    else void openSaved(source.id);
+  }
+
   function restart() {
     clearQuestionnaireState();
     router.push("/");
   }
 
-  if (step === "loading" || step === "thinking") {
+  const busy = step === "loading" || step === "thinking";
+  useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
+
+  if (busy) {
     return <ThinkingBridge ready={recommendReady} onDone={() => setStep("results")} />;
   }
 
   if (step === "signin") {
     return (
       <main className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-lg font-medium text-ink">Sign in to open this saved search.</p>
+        <p className="font-display text-2xl font-extrabold tracking-[-0.02em] text-balance text-ink">Sign in to open this saved search.</p>
         <p className="mt-2 text-ink-soft">Your saved searches are only visible to you.</p>
         <SigninButton next={source.kind === "saved" ? `/saved/${source.id}` : "/"} />
       </main>
@@ -255,11 +286,11 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
   if (step === "gone") {
     return (
       <main className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-lg font-medium text-ink">This saved search no longer exists.</p>
+        <p className="font-display text-2xl font-extrabold tracking-[-0.02em] text-balance text-ink">This saved search no longer exists.</p>
         <p className="mt-2 text-ink-soft">It may have been deleted from another device.</p>
         <Link
           href="/"
-          className="mt-6 inline-block rounded-full border border-border px-6 py-3 text-sm font-medium text-ink-soft transition hover:border-accent-rust/50 hover:text-ink"
+          className="mt-6 inline-block rounded-xl border border-border px-6 py-3 text-sm font-medium text-ink-soft transition hover:border-accent-rust/50 hover:text-ink"
         >
           Back to home
         </Link>
@@ -270,7 +301,7 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
   if (step === "error") {
     return (
       <main className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-lg font-medium text-ink">
+        <p className="font-display text-2xl font-extrabold tracking-[-0.02em] text-balance text-ink">
           {source.kind === "saved"
             ? "Couldn't re-run this search."
             : "Something went wrong generating your recommendations."}
@@ -278,14 +309,22 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
         <p className="mt-2 text-ink-soft">
           {source.kind === "saved"
             ? "Your saved search is safe. Please try again in a moment."
-            : "This is on us, not your answers — worth trying again."}
+            : "This is on us, not your answers. They are safe, so just try again."}
         </p>
         <button
-          onClick={source.kind === "saved" ? () => router.refresh() : restart}
-          className="mt-6 rounded-full border border-border px-6 py-3 text-sm font-medium text-ink-soft transition hover:border-accent-rust/50 hover:text-ink"
+          onClick={retry}
+          className="mt-6 rounded-lg bg-accent-rust px-7 py-3 text-sm font-semibold text-stage transition hover:brightness-110"
         >
-          {source.kind === "saved" ? "Try again" : "Start over"}
+          Try again
         </button>
+        {source.kind === "fresh" && (
+          <button
+            onClick={restart}
+            className="mt-4 block w-full text-sm text-ink-faint underline decoration-dotted underline-offset-4 hover:text-ink-soft"
+          >
+            Start over with new answers
+          </button>
+        )}
       </main>
     );
   }
@@ -347,6 +386,17 @@ export default function ResultsFlow({ source }: { source: ResultsSource }) {
   }
 
   return null;
+}
+
+/** The results flow under the site's top bar, so people can always get out to the rest of the site. */
+export default function ResultsFlow({ source }: { source: ResultsSource }) {
+  const [busy, setBusy] = useState(true);
+  return (
+    <div className="min-h-screen bg-paper">
+      {!busy && <SiteHeader account />}
+      <ResultsFlowInner source={source} onBusyChange={setBusy} />
+    </div>
+  );
 }
 
 function SigninButton({ next }: { next: string }) {

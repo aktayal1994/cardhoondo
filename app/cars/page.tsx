@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { GuideFooter, GuideNav } from "../../components/GuideLayout";
+import { BRAND_LOGOS } from "../../lib/brandLogos";
 import { fetchFeaturedCarSummaries } from "../../lib/data/fetchCarPage";
 import { fetchPublishedComparisons } from "../../lib/data/fetchComparisons";
 import { carIdToSlug, displayBrand } from "../../lib/cars/featured";
@@ -40,11 +41,10 @@ export default async function CarsIndexPage() {
   return (
     <main className="min-h-screen bg-paper">
       <GuideNav />
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-[1100px] px-4 py-12 sm:px-8">
         <div className="page-band">
         <Breadcrumbs trail={[{ name: "Car reviews" }]} />
-        <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Car reviews</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">{TITLE}</h1>
+        <h1 className="mt-5 max-w-[18ch] font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{TITLE}</h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
           Reviews of {cars.length} cars sold in India, each built from what real owners and expert reviewers say: strengths,
           common complaints, prices and engine options. No sponsored picks.
@@ -70,14 +70,16 @@ export default async function CarsIndexPage() {
           </p>
         )}
 
-        <nav aria-label="Jump to a brand" className="mt-8 flex flex-wrap gap-2">
+        <p className="mt-4 text-sm text-ink-faint">Prices are ex-showroom.</p>
+
+        <nav aria-label="Jump to a brand" className="mt-6 flex flex-wrap gap-2">
           {[...byBrand.keys()]
             .sort((a, b) => a.localeCompare(b))
             .map((brand) => (
               <a
                 key={brand}
                 href={`#${brandAnchor(brand)}`}
-                className="rounded-full border border-border px-3 py-1.5 text-sm text-ink-soft transition hover:border-accent-rust/50 hover:text-ink"
+                className="rounded-full border border-border px-3 py-1.5 text-sm font-semibold text-ink transition hover:border-denim"
               >
                 {brand} <span className="text-ink-faint">({byBrand.get(brand)!.length})</span>
               </a>
@@ -87,25 +89,35 @@ export default async function CarsIndexPage() {
         {[...byBrand.entries()]
           .sort((a, b) => a[0].localeCompare(b[0]))
           .map(([brand, list]) => (
-            <section key={brand} id={brandAnchor(brand)} className="mt-10 scroll-mt-24">
-              <h2 className="font-display text-2xl font-bold text-ink">{brand} car reviews</h2>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {list.map((c) => (
-                  <li key={c.carId}>
-                    <Link
-                      href={`/cars/${carIdToSlug(c.carId)}`}
-                      className="block rounded-2xl border border-border bg-paper-raised p-5 transition hover:border-accent-rust/50"
-                    >
-                      <h3 className="font-display text-lg font-bold text-ink">{c.name} review</h3>
-                      <p className="mt-1 text-sm text-ink-soft">
-                        {priceRangeText(c.priceMin, c.priceMax) ? `${priceRangeText(c.priceMin, c.priceMax)} ex-showroom` : "Price not listed"}
-                      </p>
-                      <p className="mt-1 text-xs text-ink-faint">
-                        {[fuelList(c.fuels), `based on ${c.sourceCount} reviews`].filter(Boolean).join(" · ")}
-                      </p>
-                    </Link>
-                  </li>
-                ))}
+            <section key={brand} id={brandAnchor(brand)} className="mt-12 scroll-mt-24">
+              <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold tracking-[-0.02em] text-ink">
+                {BRAND_LOGOS[brand] && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={BRAND_LOGOS[brand]} alt="" className="h-9 w-11 object-contain" loading="lazy" />
+                )}
+                {brand} car reviews
+              </h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {list.map((c) => {
+                  return (
+                    <li key={c.carId}>
+                      <Link
+                        href={`/cars/${carIdToSlug(c.carId)}`}
+                        className="group flex h-full items-center justify-between gap-3 rounded-2xl bg-wash p-5 transition hover:bg-charcoal-700"
+                      >
+                        <span className="min-w-0">
+                          <h3 className="font-display text-lg font-bold leading-snug text-ink group-hover:underline">{c.name} review</h3>
+                          <span className="mt-1 block text-[15px] text-ink-soft">
+                            {priceRangeText(c.priceMin, c.priceMax) ?? "Price not listed"}
+                          </span>
+                          <span className="mt-1 block text-sm text-ink-faint">
+                            {[fuelList(c.fuels), `${c.sourceCount} reviews read`].filter(Boolean).join(", ")}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}

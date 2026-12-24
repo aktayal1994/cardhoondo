@@ -187,7 +187,7 @@ export default function StepQuestionForm({
 
   return (
     <div className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-paper/90 px-4 py-3 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-10 flex items-center justify-between bg-paper px-3 py-1 sm:px-6">
         {backHref ? (
           <a
             href={backHref}
@@ -199,7 +199,7 @@ export default function StepQuestionForm({
         ) : (
           <div className="h-9 w-9" />
         )}
-        <p className="font-display text-sm font-semibold text-ink-soft">{sectionLabel}</p>
+        <p className="sr-only">{sectionLabel}</p>
         <button
           type="button"
           onClick={() => setProfileOpen(true)}
@@ -211,7 +211,7 @@ export default function StepQuestionForm({
         <div className="hidden w-9 lg:block" />
       </header>
 
-      <div className="mx-auto flex max-w-6xl gap-10 px-4 py-8 sm:px-6 lg:py-12">
+      <div className="mx-auto flex max-w-5xl gap-14 px-4 pb-24 pt-8 sm:px-6 lg:pt-12">
         <div className="min-w-0 flex-1 space-y-8">
           {settled.map((q) => {
             const isEditing = editingId === q.id;
@@ -219,7 +219,7 @@ export default function StepQuestionForm({
             return (
               <motion.div key={q.id} layout transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
                 {isEditing ? (
-                  <div className="rounded-[20px] border border-border bg-charcoal-800/40 p-4">
+                  <div className="rounded-2xl border border-border bg-charcoal-800/40 p-4">
                     <QuestionCard
                       question={q}
                       value={answers[q.id]}
@@ -248,7 +248,7 @@ export default function StepQuestionForm({
                         {wasSkipped ? "Skipped" : summarizeAnswer(q, answers[q.id], answers)}
                       </p>
                     </div>
-                    <span className="mt-1 flex items-center gap-1 text-xs text-ink-faint opacity-0 transition group-hover:opacity-100">
+                    <span className="mt-1 flex items-center gap-1 text-xs text-ink-faint transition group-hover:text-ink">
                       <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Edit
                     </span>
@@ -279,7 +279,7 @@ export default function StepQuestionForm({
                   <button
                     type="button"
                     onClick={() => skipActive(active)}
-                    className="ml-12 mt-3 text-sm text-ink-faint underline decoration-dotted underline-offset-4 hover:text-ink-soft"
+                    className="mt-3 text-sm text-ink-faint underline decoration-dotted underline-offset-4 hover:text-ink-soft"
                   >
                     Skip, no preference
                   </button>
@@ -289,8 +289,8 @@ export default function StepQuestionForm({
           </AnimatePresence>
 
           {allDone && (
-            <div className="animate-fade-up ml-12">
-              <p className="text-ink-soft">Already answered — you're set for this step.</p>
+            <div className="animate-fade-up">
+              <p className="text-ink-soft">Already answered. You're set for this step.</p>
               <button
                 type="button"
                 onClick={continueManually}
@@ -303,7 +303,7 @@ export default function StepQuestionForm({
         </div>
 
         <aside className="hidden w-72 shrink-0 lg:block">
-          <div className="sticky top-24">
+          <div className="sticky top-24 rounded-2xl bg-wash p-5">
             <ProfilePanel entries={profileEntries} />
           </div>
         </aside>
@@ -336,7 +336,7 @@ function ProfilePanel({ entries, hideTitle }: { entries: ProfileEntry[]; hideTit
   if (entries.length === 0) {
     return (
       <div>
-        {!hideTitle && <p className="mb-3 font-display font-semibold text-ink">What we know about you</p>}
+        {!hideTitle && <p className="mb-3 font-display text-lg font-bold text-ink">What we know about you</p>}
         <p className="text-sm text-ink-faint">Your answers will build up here as you go.</p>
       </div>
     );
@@ -346,9 +346,9 @@ function ProfilePanel({ entries, hideTitle }: { entries: ProfileEntry[]; hideTit
       {!hideTitle && <p className="mb-3 font-display font-semibold text-ink">What we know about you</p>}
       <ul className="space-y-3">
         {entries.map((e) => (
-          <li key={e.prompt} className="animate-fade-up border-l-2 border-accent-rust/40 pl-3">
-            <p className="text-xs text-ink-faint">{e.prompt}</p>
-            <p className="text-sm font-medium text-ink">{e.value}</p>
+          <li key={e.prompt} className="animate-fade-up border-t border-charcoal-600 pt-3">
+            <p className="text-sm text-ink-faint">{e.prompt}</p>
+            <p className="font-semibold text-ink">{e.value}</p>
           </li>
         ))}
       </ul>

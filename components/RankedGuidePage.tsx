@@ -103,8 +103,8 @@ export default async function RankedGuidePage({ guide }: { guide: RankedGuide })
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="mb-10 rounded-2xl border border-accent-rust/40 bg-paper-raised p-6">
-        <p className="font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Short answer</p>
+      <div className="mb-10 rounded-2xl bg-stage p-6 sm:p-8">
+        <p className="font-display text-sm font-semibold text-accent-rust-soft">Short answer</p>
         <p className="mt-2 leading-relaxed text-ink">{shortAnswer}</p>
         <p className="mt-3 text-sm text-ink-faint">
           Based on {totalSources} independent owner and expert reviews of these {picks.length} cars. Updated daily as
@@ -160,7 +160,7 @@ export default async function RankedGuidePage({ guide }: { guide: RankedGuide })
       <p>
         Your situation might not be typical. If you drive mostly on highways, have parents riding in the back, or care
         more about features than running costs, the right car changes. That is what the{" "}
-        <Link href="/questionnaire/core-requirements">11-question match</Link> is for.
+        <Link href="/questionnaire/core-requirements">12-question match</Link> is for.
       </p>
 
       <h2>Common questions</h2>
@@ -193,7 +193,7 @@ function Verdict({ score }: { score: number }) {
       : tone === "negative"
         ? "bg-negative-bg text-negative"
         : "bg-neutral-verdict-bg text-neutral-verdict";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{verdictPhrase(score)}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${cls}`}>{verdictPhrase(score)}</span>;
 }
 
 /** One line for a car just outside the main list: price, then its best and worst point among this guide's checks. */
@@ -227,9 +227,9 @@ function CarCard({ pick, rank, checks }: { pick: CarPick; rank: number; checks: 
     checks.map((c) => facetOf(page, c.facet)?.quote).find((q) => q) ?? page.likes.find((l) => l.quote)?.quote ?? null;
 
   return (
-    <li className="rounded-2xl border border-border bg-paper-raised p-5 sm:p-6">
+    <li className="overflow-hidden rounded-2xl border border-border bg-paper p-5 sm:p-7">
       <div className="flex items-baseline gap-3">
-        <span className="font-display text-2xl font-bold text-accent-rust">{rank}</span>
+        <span className="font-display text-3xl font-extrabold text-accent-rust-soft">{rank}</span>
         <h3 className="font-display text-xl font-bold text-ink">
           <Link href={href} className="hover:underline">
             {name}
@@ -240,7 +240,7 @@ function CarCard({ pick, rank, checks }: { pick: CarPick; rank: number; checks: 
         Variant to look at: <span className="font-medium text-ink">{candidate.variant_id}</span>,{" "}
         {formatOnRoad(candidate.price_on_road, candidate.price_city ?? null, candidate.price_basis ?? null)}
       </p>
-      <p className="mt-1 text-xs text-ink-faint">Based on {page.sourceCount} owner and expert reviews</p>
+      <p className="mt-1 text-sm text-ink-faint">Based on {page.sourceCount} owner and expert reviews</p>
 
       <dl className="mt-4 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
         {checks.map((c) => {
@@ -265,9 +265,9 @@ function CarCard({ pick, rank, checks }: { pick: CarPick; rank: number; checks: 
       <p className="mt-2 text-xs text-ink-faint">The small number is how many reviews mention it.</p>
 
       {quote && (
-        <blockquote className="mt-4 border-l-2 border-accent-rust/60 pl-4 text-sm text-ink-soft">
+        <blockquote className="mt-4 rounded-2xl bg-wash px-5 py-4 text-sm text-ink-soft">
           <p>{quote.text}</p>
-          <footer className="mt-1 text-xs text-ink-faint">
+          <footer className="mt-1 text-sm text-ink-faint">
             {quote.sourceType === "ownership" ? "Owner review" : "Expert review"}
           </footer>
         </blockquote>

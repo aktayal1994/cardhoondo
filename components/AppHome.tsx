@@ -128,7 +128,7 @@ function FindCard({ onStart, claims }: { onStart: (location: string) => void; cl
           Find the car that fits your life
         </span>
         <span className="mt-2 block text-sm leading-relaxed text-stage-ink-soft">
-          11 easy questions. 2 or 3 cars, each backed by {(Math.floor(claims / 100) * 100).toLocaleString("en-IN")}+ points from real reviews.
+          12 easy questions. 2 or 3 cars, each backed by {(Math.floor(claims / 100) * 100).toLocaleString("en-IN")}+ points from real reviews.
         </span>
       </span>
       <span className="relative mx-5 mt-4 block aspect-[16/10] overflow-hidden rounded-[14px] bg-denim-deep">

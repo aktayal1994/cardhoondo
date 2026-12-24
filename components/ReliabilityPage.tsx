@@ -97,10 +97,10 @@ export default function ReliabilityPage({ topics, comparisons }: { topics: CarTo
       <article className="mx-auto max-w-3xl px-6 py-12">
         <div className="page-band">
           <Breadcrumbs trail={[{ name: "Car reviews", href: "/cars" }, { name, href: `/cars/${slug}` }, { name: "Reliability" }]} />
-          <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">
+          <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">
             Owner reliability reports
           </p>
-          <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">{h1}</h1>
+          <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{h1}</h1>
           <p className="mt-3 text-sm text-ink-faint">
             From {r.totalClaims} remarks in {r.sourceCount} reviews, {r.ownerClaims} of them by owners
             {car.updatedAt && (
@@ -113,7 +113,7 @@ export default function ReliabilityPage({ topics, comparisons }: { topics: CarTo
         </div>
 
         <div className="mt-6 rounded-2xl border border-border bg-paper-raised px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Is the {model} reliable?</p>
+          <p className="text-sm font-semibold text-ink-soft">Is the {model} reliable?</p>
           <p className="mt-1 text-lg font-semibold leading-snug text-ink">{answer}</p>
           <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
             {r.groups.map((g) => {
@@ -256,7 +256,7 @@ function Lean({ l }: { l: ReturnType<typeof lean> }) {
       : l.tone === "negative"
         ? "bg-negative-bg text-negative"
         : "bg-neutral-verdict-bg text-neutral-verdict";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{l.text}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${cls}`}>{l.text}</span>;
 }
 
 function FacetBlock({ f }: { f: ReliabilityFacet }) {

@@ -32,7 +32,7 @@ export default function EverydayDrivingPage() {
         initialAnswers={state.answers}
         initialSkipped={state.skipped}
         priorProfileEntries={profileEntriesForSection("core_requirements", state.answers, state.skipped)}
-        transitionMessage="Good — now I know how you actually drive day to day."
+        transitionMessage="Good, now we know how you actually drive day to day."
         backHref="/questionnaire/core-requirements"
         onSectionComplete={() => {
           trackEvent("questionnaire_step2_done");

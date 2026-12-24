@@ -88,7 +88,7 @@ export function verdictPhrase(score: number): string {
 export function confidenceLabel(coverageRatio: number): string {
   if (coverageRatio >= 0.5) return "Confident match";
   if (coverageRatio >= 0.25) return "Good match, still building evidence";
-  return "Early signal — limited reviews so far";
+  return "Early signal, limited reviews so far";
 }
 
 function sourceMix(sourceTypes: Record<string, number>): string {
@@ -173,6 +173,8 @@ async function callGemini(prompt: string, apiKey: string, model: string): Promis
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    // A hung call would leave the results page on its loading bars; give up and show the plain evidence instead.
+    signal: AbortSignal.timeout(30_000),
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: { responseMimeType: "application/json", temperature: 0.4 },

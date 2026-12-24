@@ -77,7 +77,7 @@ export default function ShareResultsButton({
         title={ready ? "Share this shortlist" : "Waiting for the summary to finish"}
         className="flex items-center gap-1.5 rounded-full border border-accent-rust/60 px-4 py-2 text-sm font-medium text-ink transition hover:border-accent-rust hover:bg-accent-rust/10 disabled:cursor-wait disabled:opacity-50"
       >
-        <Share2 className="h-4 w-4 text-accent-rust" strokeWidth={2} />
+        <Share2 className="h-4 w-4 text-accent-rust-soft" strokeWidth={2} />
         {state === "busy" ? "Making link…" : "Share"}
       </button>
       {state === "copied" && url && (

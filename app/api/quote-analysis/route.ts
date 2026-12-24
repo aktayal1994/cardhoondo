@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseServerClient } from "../../../lib/supabaseClient";
-import { isValidPhoneNumber } from "../../../lib/validation";
+import { isValidPhoneNumber, isValidPincode } from "../../../lib/validation";
 import { isAcceptedNoticeVersion } from "../../../lib/consent";
 import { getCity } from "../../../lib/pricing/cityMaster";
 import { estimateOnRoadPrice } from "../../../lib/pricing/rtoFallback";
@@ -61,7 +61,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { car_id, variant_id, city_key, name, phone_number, pincode, consent_notice_version } = body ?? ({} as QuoteAnalysisRequestBody);
+  const { car_id, variant_id, city_key, phone_number, consent_notice_version } = body ?? ({} as QuoteAnalysisRequestBody);
+  const name = typeof body?.name === "string" ? body.name.trim().slice(0, 80) : "";
+  const pincode = typeof body?.pincode === "string" && isValidPincode(body.pincode) ? body.pincode : null;
   if (!car_id || !variant_id || !city_key) {
     return NextResponse.json({ error: "car_id, variant_id and city_key are required" }, { status: 400 });
   }
@@ -80,7 +82,7 @@ export async function POST(req: NextRequest) {
   if (!isAcceptedNoticeVersion(consent_notice_version)) {
     return NextResponse.json({ error: "Consent required" }, { status: 400 });
   }
-  if (!name || !name.trim()) {
+  if (!name) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
   }
   const city = getCity(city_key);
@@ -92,7 +94,8 @@ export async function POST(req: NextRequest) {
   try {
     [car, variants] = await Promise.all([fetchCarById(car_id), fetchVariantsForCar(car_id)]);
   } catch (err: any) {
-    return NextResponse.json({ error: "Failed to load car data", detail: err.message }, { status: 500 });
+    console.error("quote car data failed:", err.message);
+    return NextResponse.json({ error: "Failed to load car data" }, { status: 500 });
   }
   const target = variants.find((v) => v.variant_id === variant_id);
   if (!car || !target) {
@@ -103,7 +106,8 @@ export async function POST(req: NextRequest) {
   try {
     scraped = await fetchScrapedCityPrice(car_id, city_key, toRelativeVariantUrl(target.url));
   } catch (err: any) {
-    return NextResponse.json({ error: "Failed to load city pricing", detail: err.message }, { status: 500 });
+    console.error("quote city pricing failed:", err.message);
+    return NextResponse.json({ error: "Failed to load city pricing" }, { status: 500 });
   }
 
   let benchmark: QuoteBenchmark | null = null;
@@ -141,7 +145,7 @@ export async function POST(req: NextRequest) {
   const { data: respondent, error: respondentErr } = await supabase
     .from("respondents")
     .upsert(
-      { phone_number, name: name.trim(), pincode: pincode ?? null, last_seen_at: new Date().toISOString() },
+      { phone_number, name, pincode, last_seen_at: new Date().toISOString() },
       { onConflict: "phone_number" },
     )
     .select("id")
@@ -165,7 +169,7 @@ export async function POST(req: NextRequest) {
     car_id,
     variant_id,
     city_key,
-    pincode: pincode ?? null,
+    pincode,
     items,
     declared_total,
     quoted_total: analysis.quoted_total,

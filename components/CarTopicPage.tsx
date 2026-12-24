@@ -84,7 +84,7 @@ export function OtherQuestions({ topics, current }: { topics: CarTopics; current
       <span className="font-semibold text-ink">Asking something else? </span>
       {links.map((l, i) => (
         <span key={l.href}>
-          <Link href={l.href} className="text-accent-rust underline underline-offset-2">
+          <Link href={l.href} className="text-accent-rust-soft underline underline-offset-2">
             {l.text}
           </Link>
           {i < links.length - 1 ? " · " : ""}
@@ -154,10 +154,10 @@ export default function CarTopicPage({
       <article className="mx-auto max-w-3xl px-6 py-12">
         <div className="page-band">
           <Breadcrumbs trail={[{ name: "Car reviews", href: "/cars" }, { name, href: `/cars/${slug}` }, { name: crumb }]} />
-          <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">
+          <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">
             {kind === "mileage" ? (isEv ? "Owner range reports" : "Owner mileage reports") : "Owner and expert reviews"}
           </p>
-          <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">{h1}</h1>
+          <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{h1}</h1>
           <p className="mt-3 text-sm text-ink-faint">
             From {remarkCount} {remarkCount === 1 ? "remark" : "remarks"} in real reviews
             {car.updatedAt && (
@@ -209,7 +209,7 @@ export default function CarTopicPage({
 
         {kind === "problems" && facets.length > 0 && (
           <nav aria-label="On this page" className="mt-6 rounded-2xl border border-border bg-paper-raised px-5 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
+            <p className="text-sm font-semibold text-ink-soft">
               {kind === "problems" ? "Most reported, first" : "Most praised, first"}
             </p>
             <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
@@ -256,7 +256,7 @@ export default function CarTopicPage({
               <FacetSection key={f.facet} f={{ ...f, quotes: f.quotes.slice(0, 2) }} kind="problems" idPrefix="con-" />
             ))}
             <p className="mt-6">
-              <Link href={topicPath(car.carId, "problems")} className="font-semibold text-accent-rust underline underline-offset-2">
+              <Link href={topicPath(car.carId, "problems")} className="font-semibold text-accent-rust-soft underline underline-offset-2">
                 Every {model} problem owners report
               </Link>
             </p>
@@ -412,7 +412,7 @@ function FacetSection({ f, kind, idPrefix = "" }: { f: TopicFacet; kind: TopicKi
 export function Quote({ q, tag, showTone }: { q: TopicQuote; tag?: string; showTone?: boolean }) {
   const meta = [q.sourceType === "ownership" ? "Owner" : "Expert review", q.version, q.context].filter(Boolean).join(" · ");
   return (
-    <blockquote className="mt-4 border-l-2 border-accent-rust/60 pl-4 text-ink-soft">
+    <blockquote className="mt-4 rounded-2xl bg-wash px-5 py-4 text-ink-soft">
       {(tag || showTone) && (
         <p className="mb-1 flex flex-wrap gap-1.5 text-xs">
           {tag && <span className="rounded-full bg-paper-raised px-2 py-0.5 font-medium text-ink">{tag}</span>}
@@ -426,7 +426,7 @@ export function Quote({ q, tag, showTone }: { q: TopicQuote; tag?: string; showT
         </p>
       )}
       <p>{q.text}</p>
-      <footer className="mt-1 text-xs text-ink-faint">
+      <footer className="mt-1 text-sm text-ink-faint">
         {meta}
         {q.sourceTitle ? (
           <>
@@ -453,23 +453,23 @@ export function Verdict({ score }: { score: number }) {
       : tone === "negative"
         ? "bg-negative-bg text-negative"
         : "bg-neutral-verdict-bg text-neutral-verdict";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{verdictPhrase(score)}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${cls}`}>{verdictPhrase(score)}</span>;
 }
 
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-12">
-      <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
-      <div className="mt-3 leading-relaxed text-ink-soft [&_p]:mb-3">{children}</div>
+    <section id={id} className="mt-14 scroll-mt-24">
+      <h2 className="font-display text-[26px] font-extrabold leading-[1.15] tracking-[-0.025em] text-balance text-ink sm:text-[32px]">{title}</h2>
+      <div className="mt-4 text-[17px] leading-relaxed text-ink-soft [&_p]:mb-3 [&_p]:max-w-[68ch]">{children}</div>
     </section>
   );
 }
 
 export function CardLink({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
-    <Link href={href} className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50">
+    <Link href={href} className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700">
       <span className="font-display text-base font-bold text-ink">{title}</span>
-      <span className="mt-0.5 block text-xs text-ink-faint">{sub}</span>
+      <span className="mt-0.5 block text-sm text-ink-faint">{sub}</span>
     </Link>
   );
 }

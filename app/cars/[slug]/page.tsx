@@ -121,14 +121,14 @@ export default async function CarPage({ params }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([pageLd, faqLd]) }} />
       <GuideNav />
 
-      <article className="mx-auto max-w-3xl px-6 py-12">
+      <article className="mx-auto max-w-[1100px] px-4 py-12 sm:px-8">
         <div className="page-band">
         <Breadcrumbs trail={[{ name: "Car reviews", href: "/cars" }, { name }]} />
 
         <div className={picture ? "sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] sm:items-center sm:gap-6" : undefined}>
         <div>
-        <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">{data.brand} review</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">
+        <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">{data.brand} review</p>
+        <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
           {name} review: what owners and experts say
         </h1>
         <p className="mt-3 text-sm text-ink-faint">
@@ -145,7 +145,7 @@ export default async function CarPage({ params }: Params) {
         {picture && (
           <figure className="relative mx-auto mt-8 max-w-[22rem] sm:mt-6 sm:max-w-none">
             {/* soft ground shadow so the cut-out car sits on the band instead of floating */}
-            <div aria-hidden className="absolute inset-x-[8%] bottom-[2%] h-[14%] rounded-[50%] bg-black/35 blur-md" />
+            <div aria-hidden className="absolute inset-x-[8%] bottom-[2%] h-[14%] rounded-[50%] bg-denim/25 blur-md" />
             <Image
               src={picture.src}
               width={picture.width}
@@ -161,6 +161,34 @@ export default async function CarPage({ params }: Params) {
         </div>
         </div>
 
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14">
+        <aside className="hidden lg:order-2 lg:block">
+          <div className="sticky top-28 rounded-2xl bg-wash p-6">
+            <p className="text-lg font-extrabold tracking-[-0.02em] text-ink">{name}</p>
+            {price && <p className="mt-1 text-[15px] text-ink-soft">{price} ex-showroom</p>}
+            <nav aria-label="On this page" className="mt-5 flex flex-col gap-2.5 border-t border-charcoal-600 pt-5 text-[15px] font-semibold text-ink">
+              {[
+                ["#price", "Price and engines", true] as const,
+                ["#likes", "What people like", data.likes.length > 0] as const,
+                ["#falls-short", "Where it falls short", data.shortfalls.length > 0] as const,
+                ["#ratings", "Ratings by area", true] as const,
+                ["#faqs", "FAQs", true] as const,
+              ]
+                .filter(([, , show]) => show)
+                .map(([href, label]) => (
+                  <a key={href} href={href} className="underline-offset-4 hover:underline">
+                    {label}
+                  </a>
+                ))}
+            </nav>
+            {data.onSale && (
+              <Link href={`/decide?cars=${data.carId}&via=car_page`} className="rd-btn rd-btn-sm mt-6 w-full">
+                Is it right for me?
+              </Link>
+            )}
+          </div>
+        </aside>
+        <div className="min-w-0 lg:order-1">
         {data.onSale && (
           <DecideCta
             question={`Is the ${data.model} right for me?`}
@@ -209,7 +237,7 @@ export default async function CarPage({ params }: Params) {
             {topics && hasWorthBuying(topics) && (
               <Link
                 href={`/cars/${carIdToSlug(data.carId)}/worth-buying`}
-                className="rounded-full border border-border bg-paper-raised px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
+                className="rounded-full border-2 border-border bg-paper px-4 py-2 text-[15px] font-semibold text-ink transition hover:border-denim"
               >
                 Is the {data.model} worth buying?
               </Link>
@@ -218,7 +246,7 @@ export default async function CarPage({ params }: Params) {
               <Link
                 key={k}
                 href={topicPath(data.carId, k)}
-                className="rounded-full border border-border bg-paper-raised px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
+                className="rounded-full border-2 border-border bg-paper px-4 py-2 text-[15px] font-semibold text-ink transition hover:border-denim"
               >
                 {topicLinkLabel(k, data.model, topics!.isEv)}
               </Link>
@@ -233,7 +261,7 @@ export default async function CarPage({ params }: Params) {
           <Fact label="Seating" value={data.seating.join(", ") || "n/a"} />
         </dl>
 
-        <Section title={`${name} price and engine options in India`}>
+        <Section id="price" title={`${name} price and engine options in India`}>
           {price ? (
             <p>
               Ex-showroom prices run from {formatLakh(data.priceMin)} to {formatLakh(data.priceMax)}. On-road prices depend on your
@@ -244,7 +272,7 @@ export default async function CarPage({ params }: Params) {
             <div className="mt-4 overflow-x-auto rounded-2xl border border-border">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <caption className="sr-only">{name} engine and gearbox options</caption>
-                <thead className="bg-paper-raised text-xs uppercase tracking-wide text-ink-faint">
+                <thead className="bg-wash text-sm text-ink-soft">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-semibold">Fuel</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Gearbox</th>
@@ -278,7 +306,7 @@ export default async function CarPage({ params }: Params) {
         </Section>
 
         {data.likes.length > 0 && (
-          <Section title={`What owners and experts like about the ${name}`}>
+          <Section id="likes" title={`What owners and experts like about the ${name}`}>
             {data.likes.map((f) => (
               <FacetBlock key={f.facet} f={f} />
             ))}
@@ -286,7 +314,7 @@ export default async function CarPage({ params }: Params) {
         )}
 
         {data.shortfalls.length > 0 && (
-          <Section title={`Where the ${name} falls short`}>
+          <Section id="falls-short" title={`Where the ${name} falls short`}>
             <p>
               Not every point below is a serious flaw. Some are mixed opinions where reviewers disagreed, and the label says which.
             </p>
@@ -296,7 +324,7 @@ export default async function CarPage({ params }: Params) {
           </Section>
         )}
 
-        <Section title={`${name} ratings by area`}>
+        <Section id="ratings" title={`${name} ratings by area`}>
           <p>Every area where we have at least two reviews, with the overall verdict.</p>
           {themes.map(([theme, items]) => (
             <div key={theme} className="mt-5">
@@ -332,14 +360,14 @@ export default async function CarPage({ params }: Params) {
             </Link>
             <Link
               href={`/quotation?car=${data.carId}`}
-              className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
             >
               Check a {name} dealer quote
             </Link>
           </div>
         </Section>
 
-        <Section title={`${name} FAQs`}>
+        <Section id="faqs" title={`${name} FAQs`}>
           {faqs.map((f) => (
             <div key={f.q} className="mt-5 first:mt-0">
               <h3 className="font-display text-lg font-bold text-ink">{f.q}</h3>
@@ -358,10 +386,10 @@ export default async function CarPage({ params }: Params) {
                 <li key={g.slug}>
                   <Link
                     href={`/guides/${g.slug}`}
-                    className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                    className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
                     <span className="font-display text-base font-bold text-ink">{g.title}</span>
-                    <span className="mt-0.5 block text-xs text-ink-faint">
+                    <span className="mt-0.5 block text-sm text-ink-faint">
                       The {data.model} is number {g.rank} on this list
                     </span>
                   </Link>
@@ -380,12 +408,12 @@ export default async function CarPage({ params }: Params) {
                   <li key={c.slug}>
                     <Link
                       href={`/compare/${c.slug}`}
-                      className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                      className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                     >
                       <span className="font-display text-base font-bold text-ink">
                         {c.a.model} vs {c.b.model}
                       </span>
-                      <span className="mt-0.5 block text-xs text-ink-faint">See where the {other.model} does better or worse</span>
+                      <span className="mt-0.5 block text-sm text-ink-faint">See where the {other.model} does better or worse</span>
                     </Link>
                   </li>
                 );
@@ -394,10 +422,10 @@ export default async function CarPage({ params }: Params) {
                 <li key={t.slug}>
                   <Link
                     href={`/compare/${t.slug}`}
-                    className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                    className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
                     <span className="font-display text-base font-bold text-ink">{t.cars.map((c) => c.model).join(" vs ")}</span>
-                    <span className="mt-0.5 block text-xs text-ink-faint">Three cars side by side</span>
+                    <span className="mt-0.5 block text-sm text-ink-faint">Three cars side by side</span>
                   </Link>
                 </li>
               ))}
@@ -412,10 +440,10 @@ export default async function CarPage({ params }: Params) {
                 <li key={c.carId}>
                   <Link
                     href={`/cars/${carIdToSlug(c.carId)}`}
-                    className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                    className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
                     <span className="font-display text-base font-bold text-ink">{c.name} review</span>
-                    <span className="mt-0.5 block text-xs text-ink-faint">{priceRangeText(c.priceMin, c.priceMax) ?? ""}</span>
+                    <span className="mt-0.5 block text-sm text-ink-faint">{priceRangeText(c.priceMin, c.priceMax) ?? ""}</span>
                   </Link>
                 </li>
               ))}
@@ -433,6 +461,8 @@ export default async function CarPage({ params }: Params) {
           </Link>
           .
         </p>
+        </div>
+        </div>
       </article>
 
       <GuideFooter />
@@ -440,11 +470,11 @@ export default async function CarPage({ params }: Params) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-12">
-      <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
-      <div className="mt-3 leading-relaxed text-ink-soft [&_p]:mb-3">{children}</div>
+    <section id={id} className="mt-14 scroll-mt-24">
+      <h2 className="font-display text-[26px] font-extrabold leading-[1.15] tracking-[-0.025em] text-balance text-ink sm:text-[32px]">{title}</h2>
+      <div className="mt-4 text-[17px] leading-relaxed text-ink-soft [&_p]:mb-3 [&_p]:max-w-[68ch]">{children}</div>
     </section>
   );
 }
@@ -452,7 +482,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-paper-raised px-4 py-3">
-      <dt className="text-xs uppercase tracking-wide text-ink-faint">{label}</dt>
+      <dt className="text-sm text-ink-soft">{label}</dt>
       <dd className="mt-1 text-sm font-semibold text-ink">{value}</dd>
     </div>
   );
@@ -466,7 +496,7 @@ function Verdict({ score }: { score: number }) {
       : tone === "negative"
         ? "bg-negative-bg text-negative"
         : "bg-neutral-verdict-bg text-neutral-verdict";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{verdictPhrase(score)}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${cls}`}>{verdictPhrase(score)}</span>;
 }
 
 function FacetBlock({ f }: { f: CarFacetSummary }) {
@@ -480,9 +510,9 @@ function FacetBlock({ f }: { f: CarFacetSummary }) {
         </span>
       </p>
       {f.quote && (
-        <blockquote className="mt-3 border-l-2 border-accent-rust/60 pl-4 text-ink-soft">
+        <blockquote className="mt-3 rounded-2xl bg-wash px-5 py-4 text-ink-soft">
           <p>{f.quote.text}</p>
-          <footer className="mt-1 text-xs text-ink-faint">
+          <footer className="mt-1 text-sm text-ink-faint">
             {f.quote.sourceType === "ownership" ? "Owner review" : "Expert review"}
             {f.quote.sourceTitle ? (
               <>
@@ -548,7 +578,7 @@ function buildFaqs(
   if (x.topLikes.length && x.topComplaints.length) {
     faqs.push({
       q: `What are the strengths and weaknesses of the ${name}?`,
-      a: `Strengths, according to owners and experts: ${joinList(x.topLikes)}. Weaknesses: ${joinList(x.topComplaints)}. The pros and problems pages for the ${model} have every remark in reviewers' own words.`,
+      a: `Strengths, according to owners and experts: ${joinList(x.topLikes)}. Weaknesses: ${joinList(x.topComplaints)}. The pros and problems pages for the ${model} list every remark, summarised in our words.`,
     });
   }
   const mileage = topics?.mileage;
@@ -556,7 +586,7 @@ function buildFaqs(
     const sample = mileage.groups.flatMap((g) => g.quotes).find((q) => /\d/.test(q.text) && q.text.length <= 160);
     faqs.push({
       q: topics!.isEv ? `What is the real range of the ${name}?` : `What mileage does the ${name} really give?`,
-      a: `We have ${mileage.quoteCount} real-world ${topics!.isEv ? "range" : "mileage"} reports from owners and testers${sample ? `. One ${sample.sourceType === "ownership" ? "owner" : "reviewer"}${sample.version ? ` (${sample.version})` : ""} said: "${sample.text}"` : ""}. The ${model} real ${topics!.isEv ? "range" : "mileage"} page lists them all by ${topics!.isEv ? "version" : "fuel"}, city and highway.`,
+      a: `We have ${mileage.quoteCount} real-world ${topics!.isEv ? "range" : "mileage"} reports from owners and testers${sample ? `. One ${sample.sourceType === "ownership" ? "owner" : "reviewer"}${sample.version ? ` (${sample.version})` : ""} report, in our words: ${sample.text.replace(/[.]+$/, "")}` : ""}. The ${model} real ${topics!.isEv ? "range" : "mileage"} page lists them all by ${topics!.isEv ? "version" : "fuel"}, city and highway.`,
     });
   }
   // Catalog seating is text like "5" or "5, 7"; keep the distinct numbers.

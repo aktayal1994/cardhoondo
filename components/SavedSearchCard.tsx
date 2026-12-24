@@ -86,7 +86,7 @@ export default function SavedSearchCard({
   }
 
   return (
-    <article className="flex h-full flex-col rounded-[20px] border border-border bg-paper-raised p-5 shadow-card">
+    <article className="flex h-full flex-col rounded-2xl border border-border bg-paper-raised p-5 shadow-card">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {renaming ? (

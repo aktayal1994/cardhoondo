@@ -26,7 +26,7 @@ export default async function ComparisonsIndex() {
       <article className="mx-auto max-w-3xl px-6 py-12">
         <div className="page-band">
         <Breadcrumbs trail={[{ name: "Comparisons" }]} />
-        <h1 className="mt-6 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">Car comparisons</h1>
+        <h1 className="mt-6 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">Car comparisons</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
           Stuck between two cars? Each comparison shows where one does better than the other, using what owners and expert
           reviewers actually said, summarised in our words. No sponsored picks.
@@ -41,12 +41,12 @@ export default async function ComparisonsIndex() {
                 <li key={p.slug}>
                   <Link
                     href={`/compare/${p.slug}`}
-                    className="block h-full rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                    className="block h-full rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
                     <span className="font-display text-base font-bold text-ink">
                       {p.a.model} vs {p.b.model}
                     </span>
-                    <span className="mt-0.5 block text-xs text-ink-faint">Where each one wins, in owners&rsquo; words</span>
+                    <span className="mt-0.5 block text-sm text-ink-faint">Where each one wins, in owners&rsquo; words</span>
                   </Link>
                 </li>
               ))}
@@ -62,10 +62,10 @@ export default async function ComparisonsIndex() {
                 <li key={t.slug}>
                   <Link
                     href={`/compare/${t.slug}`}
-                    className="block h-full rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                    className="block h-full rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                   >
                     <span className="font-display text-base font-bold text-ink">{t.cars.map((c) => c.model).join(" vs ")}</span>
-                    <span className="mt-0.5 block text-xs text-ink-faint">Which one leads where</span>
+                    <span className="mt-0.5 block text-sm text-ink-faint">Which one leads where</span>
                   </Link>
                 </li>
               ))}
@@ -79,15 +79,15 @@ export default async function ComparisonsIndex() {
             <li key={p.slug}>
               <Link
                 href={`/compare/${p.slug}`}
-                className="block h-full rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                className="block h-full rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
               >
                 <span className="font-display text-base font-bold text-ink">
                   {p.a.model} vs {p.b.model}
                 </span>
-                <span className="mt-0.5 block text-xs text-ink-faint">
+                <span className="mt-0.5 block text-sm text-ink-faint">
                   {p.a.brand} {p.a.model}: {priceRangeText(p.a.priceMin, p.a.priceMax) ?? "price not listed"}
                 </span>
-                <span className="block text-xs text-ink-faint">
+                <span className="block text-sm text-ink-faint">
                   {p.b.brand} {p.b.model}: {priceRangeText(p.b.priceMin, p.b.priceMax) ?? "price not listed"}
                 </span>
               </Link>

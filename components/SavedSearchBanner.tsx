@@ -27,7 +27,7 @@ export default function SavedSearchBanner({
       </p>
 
       {diff && diff.changed && !dismissed && (
-        <div className="rounded-[20px] border border-border bg-paper-raised p-4 sm:p-5">
+        <div className="rounded-2xl border border-border bg-paper-raised p-4 sm:p-5">
           <p className="font-display text-base font-semibold text-ink">Since you last looked</p>
           <ul className="mt-2 space-y-1 text-sm text-ink">
             {diff.added.map((c) => (

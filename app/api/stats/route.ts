@@ -37,13 +37,8 @@ export async function GET() {
   ]);
 
   if (claimsResult.error || carsResult.error || videosResult.error) {
-    return NextResponse.json(
-      {
-        error: "Failed to load stats",
-        detail: claimsResult.error?.message ?? carsResult.error?.message ?? videosResult.error?.message,
-      },
-      { status: 500 },
-    );
+    console.error("stats failed:", (claimsResult.error ?? carsResult.error ?? videosResult.error)?.message);
+    return NextResponse.json({ error: "Failed to load stats" }, { status: 500 });
   }
 
   return NextResponse.json(

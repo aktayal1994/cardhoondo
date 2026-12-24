@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata, withBrand } from "../../lib/seo";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "../../components/Breadcrumbs";
-import MobileMenu from "../../components/MobileMenu";
+import { GuideFooter, GuideNav } from "../../components/GuideLayout";
 import { RANKED_GUIDES } from "../../lib/guides/rankedGuides";
 
 const TITLE = "Car Buying Guides for India";
@@ -24,7 +22,7 @@ const WRITTEN_GUIDES = [
     href: "/guides/why-everyone-has-different-opinion",
     eyebrow: "Decision paralysis",
     title: "Why Does Everyone Have a Different Opinion on Which Car to Buy?",
-    dek: "Asked chacha, asked colleagues, watched 15 YouTube videos — here's why the advice always conflicts.",
+    dek: "Asked chacha, asked colleagues, watched 15 YouTube videos. Here's why the advice always conflicts.",
   },
   {
     href: "/guides/petrol-diesel-or-cng",
@@ -36,7 +34,7 @@ const WRITTEN_GUIDES = [
     href: "/guides/manual-vs-automatic-india",
     eyebrow: "Transmission",
     title: "Manual or Automatic for Indian Traffic? The Honest Answer",
-    dek: "AMT, CVT, torque-converter, DCT — they're not the same, and the right one depends on your commute.",
+    dek: "AMT, CVT, torque-converter, DCT: they're not the same, and the right one depends on your commute.",
   },
   {
     href: "/guides/dealer-tricks-first-car",
@@ -57,52 +55,35 @@ const GUIDES = [
 export default function GuidesIndexPage() {
   return (
     <main className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-40 border-b border-border bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="CarDhoondo home">
-            <Image src="/cardhoondo-icon.png" alt="" width={237} height={237} className="h-8 w-8" />
-            <span className="font-display text-base font-bold text-ink">CarDhoondo</span>
-          </Link>
-          <div className="flex items-center gap-1">
-            <Link
-              href="/questionnaire/core-requirements"
-              className="hidden rounded-lg bg-accent-rust px-5 py-2.5 text-sm font-semibold text-stage shadow-glow-sm sm:inline-flex transition hover:brightness-110 active:scale-[0.98]"
-            >
-              Find my car
-            </Link>
-            <MobileMenu />
-          </div>
-        </div>
-      </header>
+      <GuideNav />
 
-      <div className="mx-auto max-w-3xl px-6 py-14">
+      <div className="mx-auto max-w-[1100px] px-4 py-14 sm:px-8">
         <div className="page-band [--band-pull:3.5rem]">
         <Breadcrumbs trail={[{ name: "Guides" }]} />
-        <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Guides</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">{TITLE}</h1>
+        <h1 className="mt-5 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{TITLE}</h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">{DESCRIPTION}</p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4">
-          {GUIDES.map((g) => (
+        {/* First guide (our own study) leads; the rest are a scannable grid. */}
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {GUIDES.map((g, i) => (
             <Link
               key={g.href}
               href={g.href}
-              className="group rounded-2xl border border-border bg-paper-raised p-6 shadow-card transition hover:border-accent-rust/50"
+              className={`group flex flex-col rounded-2xl p-6 transition ${
+                i === 0 ? "bg-stage sm:col-span-2 sm:p-9 lg:col-span-3" : "bg-wash hover:bg-charcoal-700"
+              }`}
             >
-              <p className="font-display text-xs font-semibold uppercase tracking-wide text-accent-rust-soft">
-                {g.eyebrow}
-              </p>
-              <h2 className="mt-2 font-display text-xl font-bold text-ink">{g.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{g.dek}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-rust">
-                Read guide{" "}
-                <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-              </span>
+              <p className="text-sm font-semibold text-accent-rust-soft">{g.eyebrow}</p>
+              <h2 className={`mt-1.5 font-display font-extrabold leading-snug tracking-[-0.02em] text-ink group-hover:underline ${i === 0 ? "text-[28px] sm:text-4xl" : "text-xl"}`}>
+                {g.title}
+              </h2>
+              <p className={`mt-2 leading-relaxed text-ink-soft ${i === 0 ? "max-w-[60ch] text-lg" : "text-[15px]"}`}>{g.dek}</p>
             </Link>
           ))}
         </div>
       </div>
+      <GuideFooter />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckCircle2, ClipboardPaste, Copy, MapPin, Plus, Send, X } from "lucide-react";
 import { isValidPhoneNumber, isValidPincode } from "../lib/validation";
 import { CITIES, type CityMasterEntry } from "../lib/pricing/cityMaster";
@@ -42,7 +42,7 @@ interface Result {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-paper-raised px-4 py-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent-rust/70 focus:outline-none";
+  "w-full rounded-xl border-2 border-border bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-faint focus:border-denim focus:outline-none";
 
 let rowSeq = 1;
 const newRow = (over: Partial<Row> = {}): Row => ({
@@ -76,21 +76,39 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  // The pincode typed last: a slow answer for an earlier one must not win.
+  const latestPincode = useRef("");
+
   useEffect(() => {
+    let live = true;
+    setLoadFailed(false);
     fetch("/api/quotation")
-      .then((r) => r.json())
-      .then((d) => setCars(d.cars ?? []));
-  }, []);
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("cars failed"))))
+      .then((d) => live && setCars(d.cars ?? []))
+      .catch(() => live && setLoadFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [loadAttempt]);
 
   useEffect(() => {
     if (!carId) {
       setVariants([]);
       return;
     }
+    // Ignore a slow answer for a car that is no longer the selected one.
+    let live = true;
+    setVariants([]);
     fetch(`/api/quotation?car_id=${encodeURIComponent(carId)}`)
-      .then((r) => r.json())
-      .then((d) => setVariants(d.variants ?? []));
-  }, [carId]);
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("variants failed"))))
+      .then((d) => live && setVariants(d.variants ?? []))
+      .catch(() => live && setLoadFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [carId, loadAttempt]);
 
   const groupedCars = useMemo(() => {
     const byBrand = new Map<string, CarModelOption[]>();
@@ -105,6 +123,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
 
   async function lookupPincode(value: string) {
     setPincode(value);
+    latestPincode.current = value;
     if (!isValidPincode(value)) {
       setPincodeStatus("idle");
       return;
@@ -113,6 +132,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
     try {
       const resp = await fetch(`/api/city-lookup?pincode=${value}`);
       const data = await resp.json();
+      if (latestPincode.current !== value) return;
       if (resp.ok && data.city_key) {
         setCityKey(data.city_key);
         setPincodeStatus("done");
@@ -120,6 +140,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
         setPincodeStatus("error");
       }
     } catch {
+      if (latestPincode.current !== value) return;
       setPincodeStatus("error");
     }
   }
@@ -206,16 +227,25 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Dealer quote check</p>
-      <h1 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">Got a quote from a dealer? See where you can save.</h1>
+    <div className="mx-auto max-w-3xl px-4 pb-10 sm:px-6 sm:pb-14">
+      <div className="page-band [--band-pull:0rem]">
+      <h1 className="mt-2 font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] text-balance text-ink sm:text-[44px]">Got a quote from a dealer? See where you can save.</h1>
       <p className="mt-2 text-ink-soft">
         Enter what the dealer quoted. We compare it with real prices for your city and flag the insurance, accessories,
         service add-ons and fees you can question, with the exact words to ask.
       </p>
+      </div>
 
       <Section n={1} title="Which car was quoted?">
         <div className="space-y-4">
+          {loadFailed && (
+            <p className="text-sm text-negative" role="alert">
+              We couldn&apos;t load the car list.{" "}
+              <button type="button" onClick={() => setLoadAttempt((n) => n + 1)} className="font-semibold underline underline-offset-2">
+                Try again
+              </button>
+            </p>
+          )}
           <select
             value={carId}
             onChange={(e) => { setCarId(e.target.value); setVariantId(""); }}
@@ -260,7 +290,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
                 <span className="text-ink-faint">or</span>
                 <select
                   value={cityKey}
-                  onChange={(e) => { setCityKey(e.target.value); setPincode(""); setPincodeStatus("idle"); }}
+                  onChange={(e) => { setCityKey(e.target.value); setPincode(""); latestPincode.current = ""; setPincodeStatus("idle"); }}
                   aria-label="City"
                   className="min-w-0 flex-1 bg-transparent text-sm text-ink focus:outline-none"
                 >
@@ -295,7 +325,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
             onChange={(e) => setPasted(e.target.value)}
             rows={5}
             placeholder={"Ex-showroom price  17,42,000\nInsurance  78,400\nHandling charges  8,500\nAccessories kit  42,000"}
-            className={`${inputClass} mt-3 font-mono text-[13px] leading-relaxed`}
+            className={`${inputClass} mt-3 text-[13px] leading-relaxed`}
             aria-label="Paste the quote text"
           />
           <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -303,7 +333,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
               type="button"
               onClick={readPastedQuote}
               disabled={!pasted.trim()}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-paper-raised px-5 py-2.5 text-sm font-medium text-ink transition hover:border-accent-rust/50 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-paper px-5 py-2.5 text-sm font-medium text-ink transition hover:border-accent-rust/50 disabled:opacity-50"
             >
               <ClipboardPaste className="h-4 w-4" strokeWidth={1.75} /> Read my quote
             </button>
@@ -341,7 +371,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
                       onChange={(e) => updateRow(r.id, { amount: e.target.value.replace(/\D/g, "").slice(0, 9) })}
                       placeholder="Amount"
                       aria-label="Amount in rupees"
-                      className="ml-1 w-28 bg-transparent font-mono text-sm text-ink placeholder:text-ink-faint focus:outline-none"
+                      className="ml-1 w-28 bg-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none"
                     />
                   </div>
                   <select
@@ -362,7 +392,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
           <button
             type="button"
             onClick={() => setRows((rs) => [...rs, newRow()])}
-            className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-rust-soft underline decoration-dotted underline-offset-4 hover:text-accent-rust"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-rust-soft underline decoration-dotted underline-offset-4 hover:text-accent-rust-soft"
           >
             <Plus className="h-4 w-4" strokeWidth={1.75} /> Add a line
           </button>
@@ -376,7 +406,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
                 value={declaredTotal ? Number(declaredTotal).toLocaleString("en-IN") : ""}
                 onChange={(e) => setDeclaredTotal(e.target.value.replace(/\D/g, "").slice(0, 9))}
                 placeholder="The final amount the dealer wants"
-                className={`${inputClass} font-mono`}
+                className={`${inputClass}`}
               />
               <p className="mt-1.5 text-xs text-ink-faint">If the total doesn&apos;t match the lines, we&apos;ll tell you.</p>
             </div>
@@ -418,7 +448,7 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className="w-full rounded-lg bg-accent-rust px-8 py-3.5 text-base font-semibold text-stage shadow-glow-sm transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+              className="w-full rounded-lg bg-accent-rust px-8 py-3.5 text-base font-semibold text-stage transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
             >
               {submitting ? "Checking your quote…" : "Agree and check my quote"}
             </button>
@@ -432,8 +462,8 @@ export default function QuoteCheckFlow({ initialCarId, initialVariantId }: { ini
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section className="mt-9">
-      <h2 className="flex items-center gap-3 font-display text-lg font-semibold text-ink">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-charcoal-800/70 font-mono text-xs text-accent-rust-soft">{n}</span>
+      <h2 className="flex items-center gap-3 font-display text-xl font-extrabold tracking-[-0.02em] text-ink">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-denim text-sm font-bold text-white">{n}</span>
         {title}
       </h2>
       <div className="mt-4">{children}</div>
@@ -477,7 +507,7 @@ const SEVERITY_DOT: Record<Finding["severity"], string> = {
 
 function FindingCard({ f }: { f: Finding }) {
   return (
-    <div className="rounded-[16px] border border-border bg-paper-raised p-4 shadow-card">
+    <div className="rounded-2xl border border-border bg-paper-raised p-4 shadow-card">
       <div className="flex items-start gap-3">
         <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${SEVERITY_DOT[f.severity]}`} />
         <div className="min-w-0 flex-1">
@@ -498,7 +528,7 @@ function FindingCard({ f }: { f: Finding }) {
           {f.ask && (
             <div className="mt-3 flex items-start justify-between gap-3 rounded-lg bg-charcoal-800/60 px-3 py-2.5">
               <p className="text-sm text-ink">
-                <span className="mr-1.5 text-xs font-semibold uppercase tracking-wide text-accent-rust-soft">Ask</span>
+                <span className="mr-1.5 text-xs font-semibold text-accent-rust-soft">Ask</span>
                 {f.ask}
               </p>
               <CopyButton text={f.ask} />
@@ -514,7 +544,7 @@ function FindingGroup({ title, hint, findings }: { title: string; hint: string; 
   if (findings.length === 0) return null;
   return (
     <section className="mt-8">
-      <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
+      <h2 className="font-display text-xl font-extrabold tracking-[-0.02em] text-ink">{title}</h2>
       <p className="mt-0.5 text-sm text-ink-faint">{hint}</p>
       <div className="mt-3 space-y-3">
         {findings.map((f) => (
@@ -540,21 +570,21 @@ function ResultView({ result, onStartOver }: { result: Result; onStartOver: () =
     `\n\nThank you.`;
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Your quote check</p>
-      <h1 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
+    <div className="mx-auto max-w-3xl px-4 pb-10 sm:px-6 sm:pb-14">
+      <p className="font-display text-sm font-semibold text-accent-rust-soft">Your quote check</p>
+      <h1 className="mt-2 font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] text-balance text-ink sm:text-[44px]">
         {car.brand} {car.model} {car.variant_id}
       </h1>
       <p className="text-sm text-ink-faint">Quote checked against prices in {city.display_name}</p>
 
-      <div className="mt-6 rounded-[20px] border border-border bg-paper-raised p-5 shadow-card sm:p-6">
+      <div className="mt-6 rounded-2xl border border-border bg-paper-raised p-5 shadow-card sm:p-6">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="font-mono text-2xl font-semibold text-ink sm:text-3xl">{formatINR(savings.challenge)}</p>
+            <p className="text-2xl font-semibold text-ink sm:text-3xl">{formatINR(savings.challenge)}</p>
             <p className="mt-1 text-xs leading-snug text-ink-soft">worth challenging: overpaid or dealer-set charges</p>
           </div>
           <div>
-            <p className="font-mono text-2xl font-semibold text-accent-rust-soft sm:text-3xl">{formatINR(savings.optional)}</p>
+            <p className="text-2xl font-semibold text-accent-rust-soft sm:text-3xl">{formatINR(savings.optional)}</p>
             <p className="mt-1 text-xs leading-snug text-ink-soft">optional extras: your call whether to keep them</p>
           </div>
         </div>
@@ -562,14 +592,14 @@ function ResultView({ result, onStartOver }: { result: Result; onStartOver: () =
         <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
           <div className="flex justify-between gap-4">
             <span className="text-ink-soft">Your quote total</span>
-            <span className="font-mono text-ink">{formatINR(total)}</span>
+            <span className="text-ink">{formatINR(total)}</span>
           </div>
           {benchmark?.on_road_price != null && (
             <div className="flex justify-between gap-4">
               <span className="text-ink-soft">
                 {benchmark.source === "scraped" ? "Typical on-road price" : "Estimated on-road price"} in {city.display_name}
               </span>
-              <span className="font-mono text-ink">{formatINR(benchmark.on_road_price)}</span>
+              <span className="text-ink">{formatINR(benchmark.on_road_price)}</span>
             </div>
           )}
           {vsTypical != null && (
@@ -595,8 +625,8 @@ function ResultView({ result, onStartOver }: { result: Result; onStartOver: () =
       <FindingGroup title="Looks fine" hint="Nothing to push back on here." findings={of("good")} />
 
       {askList.length > 0 && (
-        <section className="mt-8 rounded-[20px] border border-border bg-charcoal-800/40 p-5">
-          <h2 className="font-display text-lg font-semibold text-ink">Send this to your dealer</h2>
+        <section className="mt-8 rounded-2xl border border-border bg-charcoal-800/40 p-5">
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.02em] text-ink">Send this to your dealer</h2>
           <p className="mt-1 text-sm text-ink-soft">All the questions above in one message. It has none of your details.</p>
           <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg bg-paper-raised p-3 text-xs leading-relaxed text-ink-soft">{message}</pre>
           <div className="mt-3 flex flex-wrap items-center gap-3">

@@ -12,7 +12,7 @@ import { ArrowRight, Check } from "lucide-react";
 
 function VisualLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-display text-xs font-semibold uppercase tracking-wide text-accent-rust-soft">
+    <p className="font-display text-xs font-semibold text-accent-rust-soft">
       {children}
     </p>
   );
@@ -44,7 +44,7 @@ export function VariantLadderVisual() {
               i === 2 ? "border-accent-rust bg-accent-rust/5" : "border-border bg-paper"
             }`}
           >
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{tier.name}</p>
+            <p className="text-sm font-semibold text-ink-faint">{tier.name}</p>
             <p className="mt-1 font-mono text-lg font-semibold text-ink sm:text-xl">{tier.price}</p>
             <ul className="mt-3 space-y-1.5">
               {tier.adds.map((f) => (
@@ -87,7 +87,7 @@ export function QuoteBreakdownVisual() {
             <span className="flex items-center gap-2 text-sm text-ink">
               {line.label}
               {line.verify && (
-                <span className="rounded-full bg-accent-rust/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-rust">
+                <span className="rounded-full bg-accent-rust/15 px-2 py-0.5 text-[10px] font-semibold text-accent-rust-soft">
                   Verify separately
                 </span>
               )}
@@ -101,7 +101,7 @@ export function QuoteBreakdownVisual() {
         </div>
       </div>
       <VisualCaption>
-        Don&rsquo;t just look at the final on-road number — ask for every line item, and get an
+        Don&rsquo;t just look at the final on-road number. Ask for every line item, and get an
         independent quote for anything marked &ldquo;verify separately.&rdquo;
       </VisualCaption>
     </div>
@@ -117,10 +117,10 @@ export function UrgencyVisual() {
     <div className="not-prose my-8 rounded-2xl border border-border bg-paper-raised p-6">
       <VisualLabel>Illustrative example</VisualLabel>
       <div className="mt-4 rounded-xl border border-accent-rust/40 bg-accent-rust/5 p-4 text-center">
-        <p className="font-display text-lg font-bold text-ink sm:text-xl">₹45,000 off — today only</p>
+        <p className="font-display text-lg font-bold text-ink sm:text-xl">₹45,000 off, today only</p>
         <p className="mt-1 text-xs text-ink-faint">Verbal offer, no validity date given</p>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft sm:text-sm">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink-soft sm:text-sm">
         <span className="rounded-full border border-border bg-paper px-3 py-1.5">Get it in writing</span>
         <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-faint" />
         <span className="rounded-full border border-border bg-paper px-3 py-1.5">Compare elsewhere</span>
@@ -150,7 +150,7 @@ export function EmiVsTotalVisual() {
         </div>
         <span className="font-mono text-xs text-ink-faint">× 60 months</span>
         <div className="flex items-center gap-2 rounded-xl border border-accent-rust bg-accent-rust/10 px-5 py-3 text-center">
-          <Check className="h-4 w-4 shrink-0 text-accent-rust" />
+          <Check className="h-4 w-4 shrink-0 text-accent-rust-soft" />
           <div>
             <p className="font-mono text-xl font-semibold text-ink">₹1,20,000 more</p>
             <p className="mt-0.5 text-xs text-ink-faint">what it actually costs, before interest</p>
@@ -158,7 +158,7 @@ export function EmiVsTotalVisual() {
         </div>
       </div>
       <VisualCaption>
-        Always compare the total amount payable over the loan, not just the monthly number — a
+        Always compare the total amount payable over the loan, not just the monthly number. A
         smaller EMI can hide a longer tenure, not a better deal.
       </VisualCaption>
     </div>

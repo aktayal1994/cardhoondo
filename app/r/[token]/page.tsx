@@ -65,20 +65,16 @@ export default async function SharedShortlistPage({ params }: Params) {
       <GuideNav />
 
       <div className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="hidden"
-        />
         <div className="relative mx-auto max-w-4xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
           {/* Hero */}
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-rust-soft">A car shortlist made for</p>
-          <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">{snap.persona.title}</h1>
+          <p className="font-semibold text-accent-rust-soft">A car shortlist made for</p>
+          <h1 className="mt-2 max-w-[18ch] font-display text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-6xl">{snap.persona.title}</h1>
           <div className="mt-4 flex flex-wrap gap-2">
             {snap.persona.chips.map((chip, i) => {
               const Icon = chipIcons[i] ?? Check;
               return (
                 <span key={chip} className="flex items-center gap-1.5 rounded-full border border-border bg-paper-raised px-3 py-1.5 text-xs text-ink-soft">
-                  <Icon className="h-3.5 w-3.5 text-accent-rust" strokeWidth={2} />
+                  <Icon className="h-3.5 w-3.5 text-accent-rust-soft" strokeWidth={2} />
                   {chip}
                 </span>
               );
@@ -115,7 +111,7 @@ export default async function SharedShortlistPage({ params }: Params) {
           </div>
 
           {/* CTA */}
-          <section className="mt-12 rounded-[14px] bg-stage p-6 text-white sm:p-8">
+          <section className="mt-12 rounded-2xl bg-stage p-6 text-white sm:p-8">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">Your needs are different. So is your car.</h2>
             <p className="mt-2 max-w-xl text-sm font-medium sm:text-base">
               Answer 12 quick questions about how you drive and who rides with you. Get 2 or 3 cars matched to you, each backed by real
@@ -124,7 +120,7 @@ export default async function SharedShortlistPage({ params }: Params) {
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
                 href={FIND_MY_CAR}
-                className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-denim transition hover:bg-wash"
+                className="inline-flex items-center gap-2 rounded-lg bg-accent-rust px-6 py-3 text-sm font-bold text-stage transition hover:brightness-105"
               >
                 Find my car <ArrowRight className="h-4 w-4" />
               </Link>
@@ -175,7 +171,7 @@ function CoverageRing({ covered }: { covered: number }) {
         cx="33"
         cy="33"
         r={r}
-        stroke="#27548a"
+        stroke="#1e4470"
         strokeWidth="6"
         fill="none"
         strokeLinecap="round"
@@ -198,13 +194,13 @@ function PodiumCard({ car, reviewHref }: { car: SharedCar; reviewHref: string | 
   const lakh = car.price_on_road != null ? (car.price_on_road / 100000).toFixed(2) : null;
   return (
     <article
-      className={`rounded-3xl border bg-paper-raised p-5 text-center ${
+      className={`rounded-2xl border bg-paper-raised p-5 text-center ${
         first ? "border-accent-rust shadow-glow sm:pt-7" : "border-border"
       }`}
     >
       <div className="flex items-center justify-between">
         <RankBadge rank={car.rank} />
-        {first && <span className="rounded-full bg-accent-rust-soft px-2.5 py-1 text-[11px] font-semibold text-charcoal-950">Best match</span>}
+        {first && <span className="rounded-full bg-denim px-2.5 py-1 text-xs font-semibold text-white">Best match</span>}
       </div>
       <div className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-full bg-charcoal-50 p-2.5">
         {logo ? (
@@ -267,11 +263,11 @@ function BudgetStrip({ cars, budget }: { cars: SharedCar[]; budget: { min: numbe
   for (let t = lo; t <= hi; t += step) ticks.push(t);
   return (
     <section className="mt-10">
-      <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">Where they sit in the budget</h2>
+      <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">Where they sit in the budget</h2>
       <div className="relative mx-3 mt-4 h-12">
         <div className="absolute inset-x-0 top-[15px] h-0.5 bg-charcoal-800" />
         <div
-          className="absolute top-3 h-2 rounded-full bg-gradient-to-r from-accent-rust/40 to-accent-rust/70"
+          className="absolute top-3 h-2 rounded-full bg-accent-rust/50"
           style={{ left: `${pct(budget.min)}%`, right: `${100 - pct(budget.max)}%` }}
         />
         {ticks.map((t) => (
@@ -299,7 +295,7 @@ function BudgetStrip({ cars, budget }: { cars: SharedCar[]; budget: { min: numbe
 }
 
 const LEVELS = [
-  { min: 0.6, word: "Loved", cls: "bg-[#1f7a4d] text-white" },
+  { min: 0.6, word: "Loved", cls: "bg-positive text-white" },
   { min: 0.2, word: "Liked", cls: "bg-[#d5eedd] text-[#14532d]" },
   { min: -0.2, word: "Mixed", cls: "bg-[#eeeeee] text-[#444444]" },
   { min: -0.6, word: "Some complaints", cls: "bg-[#fbdcd8] text-[#8a1c13]" },
@@ -316,7 +312,7 @@ function level(score: number) {
 function RatingGrid({ snap }: { snap: ShareSnapshot }) {
   return (
     <section className="mt-10">
-      <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">How reviewers rate them on what matters here</h2>
+      <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">How reviewers rate them on what matters here</h2>
       <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-faint">
         {LEVELS.map((l) => (
           <span key={l.word} className="flex items-center gap-1">
@@ -403,7 +399,7 @@ function WhyCard({ car }: { car: SharedCar }) {
   // Shared snapshots may hold remarks saved before 28 Nov 2026: show only our own-words version.
   const quote = car.reasons_to_like.map((f) => (f.quote ? ownWords(f.quote) : null)).find((q) => q);
   return (
-    <article className="rounded-3xl border border-border bg-paper-raised p-5 sm:p-6">
+    <article className="rounded-2xl border border-border bg-paper-raised p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <RankBadge rank={car.rank} />
         <div>

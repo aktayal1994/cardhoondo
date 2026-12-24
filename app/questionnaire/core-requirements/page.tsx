@@ -42,7 +42,7 @@ export default function CoreRequirementsPage() {
         initialAnswers={state.answers}
         initialSkipped={state.skipped}
         priorProfileEntries={[]}
-        transitionMessage="Budget, fuel, seating, transmission — the non-negotiables are locked in."
+        transitionMessage="Budget, fuel, seating, transmission: the non-negotiables are locked in."
         backHref="/"
         onSectionComplete={() => {
           trackEvent("questionnaire_step1_done");

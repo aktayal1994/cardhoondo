@@ -202,8 +202,8 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
       <article className="mx-auto max-w-3xl px-6 py-12">
         <div className="page-band">
           <Breadcrumbs trail={[{ name: "Car reviews", href: "/cars" }, { name, href: `/cars/${slug}` }, { name: "Worth buying?" }]} />
-          <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Owner verdict</p>
-          <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">{h1}</h1>
+          <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">Owner verdict</p>
+          <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{h1}</h1>
           <p className="mt-3 text-sm text-ink-faint">
             From {car.claimCount} remarks in {car.sourceCount} owner and expert reviews
             {car.updatedAt && (
@@ -216,7 +216,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
         </div>
 
         <div className="mt-6 rounded-2xl border border-accent-rust/40 bg-paper-raised px-5 py-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Short answer</p>
+          <p className="text-sm font-semibold text-ink-soft">Short answer</p>
           <p className="mt-1.5 font-display text-2xl font-bold leading-snug text-ink">{answer.headline}</p>
           <p className="mt-2 leading-relaxed text-ink-soft">{answer.detail}</p>
         </div>
@@ -246,7 +246,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
             </div>
           ))}
           <p className="mt-6">
-            <Link href={topicPath(car.carId, "pros")} className="font-semibold text-accent-rust underline underline-offset-2">
+            <Link href={topicPath(car.carId, "pros")} className="font-semibold text-accent-rust-soft underline underline-offset-2">
               The full {model} pros and cons
             </Link>
           </p>
@@ -264,7 +264,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
             </div>
           ))}
           <p className="mt-6">
-            <Link href={topicPath(car.carId, "problems")} className="font-semibold text-accent-rust underline underline-offset-2">
+            <Link href={topicPath(car.carId, "problems")} className="font-semibold text-accent-rust-soft underline underline-offset-2">
               Every {model} problem owners report
             </Link>
           </p>
@@ -300,7 +300,7 @@ export default function WorthBuyingPage({ topics, comparisons }: { topics: CarTo
           <p>
             {price ? `The ${name} costs ${price} ex-showroom.` : `Price not listed.`} The on-road price adds insurance, registration and
             often extras the dealer pushes.{" "}
-            <Link href={`/quotation?car=${car.carId}`} className="font-semibold text-accent-rust underline underline-offset-2">
+            <Link href={`/quotation?car=${car.carId}`} className="font-semibold text-accent-rust-soft underline underline-offset-2">
               Check a dealer quote for hidden charges
             </Link>
             .

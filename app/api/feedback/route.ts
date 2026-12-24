@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseServerClient } from "../../../lib/supabaseClient";
+import { UUID_RE } from "../../../lib/saved/items";
 
 const VALID_REACTIONS = ["makes_sense", "not_quite", "not_expected"] as const;
 type Reaction = (typeof VALID_REACTIONS)[number];
@@ -43,19 +44,21 @@ export async function POST(req: NextRequest) {
 
   // Comment-update shape.
   if (body.id && typeof body.id === "string" && typeof body.comment === "string") {
+    if (!UUID_RE.test(body.id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
     const comment = body.comment.trim().slice(0, 500);
     const { error } = await supabase
       .from("recommendation_feedback")
       .update({ comment: comment || null })
       .eq("id", body.id);
     if (error) {
-      return NextResponse.json({ error: "Failed to save comment", detail: error.message }, { status: 500 });
+      console.error("feedback comment failed:", error.message);
+      return NextResponse.json({ error: "Failed to save comment" }, { status: 500 });
     }
     return NextResponse.json({ ok: true });
   }
 
   // Insert shape.
-  if (!body.recommendation_result_id || typeof body.recommendation_result_id !== "string") {
+  if (!body.recommendation_result_id || typeof body.recommendation_result_id !== "string" || !UUID_RE.test(body.recommendation_result_id)) {
     return NextResponse.json({ error: "Missing 'recommendation_result_id'" }, { status: 400 });
   }
   if (!body.reaction || !VALID_REACTIONS.includes(body.reaction)) {
@@ -67,13 +70,14 @@ export async function POST(req: NextRequest) {
     .insert({
       recommendation_result_id: body.recommendation_result_id,
       reaction: body.reaction,
-      car_id: typeof body.car_id === "string" ? body.car_id : null,
+      car_id: typeof body.car_id === "string" && /^[a-z0-9_]{2,60}$/.test(body.car_id) ? body.car_id : null,
     })
     .select("id")
     .single();
 
   if (error) {
-    return NextResponse.json({ error: "Failed to save feedback", detail: error.message }, { status: 500 });
+    console.error("feedback insert failed:", error.message);
+    return NextResponse.json({ error: "Failed to save feedback" }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true, id: data.id });

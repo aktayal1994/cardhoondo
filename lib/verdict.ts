@@ -24,7 +24,7 @@ export function verdictTone(score: number): "positive" | "negative" | "neutral" 
 export function confidenceLabel(coverageRatio: number): string {
   if (coverageRatio >= 0.5) return "Confident match";
   if (coverageRatio >= 0.25) return "Good match, still building evidence";
-  return "Early signal — limited reviews so far";
+  return "Early signal, limited reviews so far";
 }
 
 /** Finer-grained than the pipeline's native low/medium/high confidence field

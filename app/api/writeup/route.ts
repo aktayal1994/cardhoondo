@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { deriveWeightVector } from "../../../lib/scoring/questionnaireWeights";
 import { scoreCar } from "../../../lib/scoring/scoreRecommendation";
 import { fetchRecommendationData } from "../../../lib/data/fetchRecommendationData";
-import { generateWriteup, type WriteupCarInput } from "../../../lib/llm/writeup";
+import { generateWriteup, type WriteupCarInput, type WriteupOutput } from "../../../lib/llm/writeup";
 import { getSupabaseServerClient } from "../../../lib/supabaseClient";
+import { UUID_RE } from "../../../lib/saved/items";
 import { threeInBack, type RecommendCandidate, type RecommendOutput } from "../../../lib/scoring/recommend";
 
 /** One plain line for the write-up when three will sit in the back.
@@ -14,6 +15,11 @@ function rearRoomNote(answers: Record<string, unknown>, mult: number | undefined
   if (mult >= 0.85) return "back seat is adequate but not generous";
   return "compact back seat, tight for three adults across";
 }
+
+/** Which cars, in which order: a stored write-up is only reused when it was
+ * written for exactly the shortlist the row holds now. */
+const carsKey = (cars: { car_id: string; variant_id: string }[] | undefined) =>
+  (cars ?? []).map((c) => `${c.car_id}|${c.variant_id}`).join(",");
 
 interface WriteupRequestBody {
   recommendation_result_id: string;
@@ -41,15 +47,15 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  if (!body?.recommendation_result_id) {
-    return NextResponse.json({ error: "Missing 'recommendation_result_id'" }, { status: 400 });
+  if (!body?.recommendation_result_id || !UUID_RE.test(body.recommendation_result_id)) {
+    return NextResponse.json({ error: "Missing or invalid 'recommendation_result_id'" }, { status: 400 });
   }
 
   const supabase = getSupabaseServerClient();
 
   const { data: resultRow, error: resultErr } = await supabase
     .from("recommendation_results")
-    .select("id, shortlist, questionnaire_responses(answers)")
+    .select("id, shortlist, writeup, questionnaire_responses(answers)")
     .eq("id", body.recommendation_result_id)
     .single();
   if (resultErr || !resultRow) {
@@ -57,6 +63,12 @@ export async function POST(req: NextRequest) {
   }
 
   const shortlist = (resultRow.shortlist as RecommendOutput).shortlist as RecommendCandidate[];
+  // Already written for this exact shortlist: hand it back instead of paying
+  // for the same summary again (refresh, back button, repeated calls).
+  const stored = resultRow.writeup as WriteupOutput | null;
+  if (stored?.recommendations?.length && carsKey(stored.recommendations) === carsKey(shortlist)) {
+    return NextResponse.json(stored);
+  }
   const carsSkippedNoReviewData = (resultRow.shortlist as RecommendOutput).cars_skipped_no_review_data ?? [];
   const answers = (resultRow as any).questionnaire_responses?.answers;
   if (!answers) {
@@ -88,7 +100,8 @@ export async function POST(req: NextRequest) {
   try {
     writeup = await generateWriteup(answers, writeupInputs, carsSkippedNoReviewData);
   } catch (err) {
-    return NextResponse.json({ error: "Write-up generation failed", detail: (err as Error).message }, { status: 502 });
+    console.error("write-up generation failed:", (err as Error).message);
+    return NextResponse.json({ error: "Write-up generation failed" }, { status: 502 });
   }
 
   const { error: updateErr } = await supabase
@@ -96,7 +109,8 @@ export async function POST(req: NextRequest) {
     .update({ writeup, llm_provider: writeup.llm_provider })
     .eq("id", resultRow.id);
   if (updateErr) {
-    return NextResponse.json({ error: "Failed to save write-up", detail: updateErr.message }, { status: 500 });
+    // The visitor still gets their summary if only saving it failed.
+    console.error("write-up save failed:", updateErr.message);
   }
 
   return NextResponse.json(writeup);

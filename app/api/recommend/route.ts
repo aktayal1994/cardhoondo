@@ -4,7 +4,7 @@ import { runRecommendation } from "../../../lib/scoring/runRecommendation";
 import { newClaimToken, hashClaimToken } from "../../../lib/auth/claimToken";
 import { derivePersona } from "../../../lib/persona/derivePersona";
 import { getSupabaseServerClient } from "../../../lib/supabaseClient";
-import { isValidPhoneNumber } from "../../../lib/validation";
+import { isValidPhoneNumber, isValidPincode } from "../../../lib/validation";
 import { isAcceptedNoticeVersion } from "../../../lib/consent";
 
 interface RecommendRequestBody {
@@ -19,6 +19,19 @@ interface RecommendRequestBody {
   /** Version of the consent notice the person agreed to (lib/consent.ts).
    * Required whenever contact details are sent. */
   consent_notice_version?: string;
+}
+
+/** Answers as the questionnaire sends them: q_* keys holding a string or a
+ * list of strings. Anything else (or anything oversized) is refused, so a
+ * script can't store junk or arbitrary payloads through this public route. */
+function answersOk(raw: unknown): raw is QuestionnaireAnswers {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const entries = Object.entries(raw);
+  if (entries.length > 40) return false;
+  const text = (v: unknown) => typeof v === "string" && v.length <= 120;
+  return entries.every(
+    ([k, v]) => /^q_[a-z0-9_]{1,40}$/.test(k) && (v == null || text(v) || (Array.isArray(v) && v.length <= 40 && v.every(text))),
+  );
 }
 
 /** Keep only the five known campaign labels, as short strings. */
@@ -52,11 +65,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (!body?.answers || typeof body.answers !== "object") {
-    return NextResponse.json({ error: "Missing 'answers' object" }, { status: 400 });
+  if (!answersOk(body?.answers)) {
+    return NextResponse.json({ error: "Missing or invalid 'answers' object" }, { status: 400 });
   }
+  const topN = Math.min(5, Math.max(1, Math.floor(Number(body.top_n)) || 3));
+  const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) || null : null;
+  const pincode = typeof body.pincode === "string" && isValidPincode(body.pincode) ? body.pincode : null;
 
-  if (body.phone_number && !isValidPhoneNumber(body.phone_number)) {
+  if (body.phone_number && (typeof body.phone_number !== "string" || !isValidPhoneNumber(body.phone_number))) {
     return NextResponse.json({ error: "Invalid phone number" }, { status: 400 });
   }
 
@@ -80,8 +96,8 @@ export async function POST(req: NextRequest) {
       .upsert(
         {
           phone_number: body.phone_number,
-          name: body.name ?? null,
-          pincode: body.pincode ?? null,
+          name,
+          pincode,
           last_seen_at: new Date().toISOString(),
         },
         { onConflict: "phone_number" },
@@ -89,7 +105,8 @@ export async function POST(req: NextRequest) {
       .select("id")
       .single();
     if (respondentErr) {
-      return NextResponse.json({ error: "Failed to save respondent", detail: respondentErr.message }, { status: 500 });
+      console.error("respondent upsert failed:", respondentErr.message);
+      return NextResponse.json({ error: "Failed to save respondent" }, { status: 500 });
     }
     respondentId = respondent.id;
 
@@ -121,10 +138,17 @@ export async function POST(req: NextRequest) {
     .select("id")
     .single();
   if (insertErr) {
-    return NextResponse.json({ error: "Failed to save questionnaire response", detail: insertErr.message }, { status: 500 });
+    console.error("questionnaire response insert failed:", insertErr.message);
+    return NextResponse.json({ error: "Failed to save questionnaire response" }, { status: 500 });
   }
 
-  const output = await runRecommendation(body.answers, body.top_n ?? 3, { pincode: body.pincode });
+  let output;
+  try {
+    output = await runRecommendation(body.answers, topN, { pincode });
+  } catch (e) {
+    console.error("recommend failed:", (e as Error).message);
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+  }
 
   const { data: resultRow, error: resultErr } = await supabase
     .from("recommendation_results")
@@ -132,7 +156,8 @@ export async function POST(req: NextRequest) {
     .select("id")
     .single();
   if (resultErr) {
-    return NextResponse.json({ error: "Failed to save recommendation result", detail: resultErr.message }, { status: 500 });
+    console.error("recommendation result insert failed:", resultErr.message);
+    return NextResponse.json({ error: "Failed to save recommendation result" }, { status: 500 });
   }
 
   return NextResponse.json({

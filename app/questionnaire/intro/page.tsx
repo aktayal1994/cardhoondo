@@ -67,7 +67,7 @@ export default function IntroPage() {
   function handleContinue(values: IntroValues) {
     saveIntro(values);
     trackEvent("intro_submitted");
-    setTransitioning(`Thanks, ${values.name} — let's find your car.`);
+    setTransitioning(`Thanks, ${values.name}. Let's find your car.`);
   }
 
   if (transitioning) {

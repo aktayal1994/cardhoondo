@@ -70,8 +70,8 @@ export default function LegalPage({
 
       <article className="mx-auto max-w-3xl px-6 py-14">
         <div className="page-band [--band-pull:3.5rem]">
-        <p className="font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">{eyebrow}</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">{title}</h1>
+        <p className="font-display text-sm font-semibold text-accent-rust-soft">{eyebrow}</p>
+        <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">{title}</h1>
         </div>
 
         <div

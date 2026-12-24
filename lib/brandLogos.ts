@@ -19,7 +19,7 @@ export const BRAND_LOGOS: Record<string, string> = {
   Maruti: "/brand-logos/maruti.svg",
   Nissan: "/brand-logos/nissan.svg",
   Renault: "/brand-logos/renault.svg",
-  Skoda: "/brand-logos/skoda.svg",
+  Skoda: "/brand-logos/skoda.webp",
   Tata: "/brand-logos/tata.svg",
   Toyota: "/brand-logos/toyota.png",
   VinFast: "/brand-logos/vinfast.svg",

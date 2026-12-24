@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   // Car pages share one ranking calculation during a build; the default 60 seconds was once too short for it.
   staticPageGenerationTimeout: 180,
   // One build worker: parallel prerendering of the guide pages made Supabase cancel queries with a statement
@@ -20,6 +21,18 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // Baseline browser protections for every page: no guessing file types, no other site may frame
+      // ours (clickjacking), only our domain is sent to other sites as referrer, and no access to device
+      // sensors the site never uses.
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
       // Edge browsers were re-checking the tab icon hundreds of times a minute (15 Nov 2026), which eats the
       // hosting plan's request allowance. Letting browsers keep it for a week removes the repeat checks.
       {

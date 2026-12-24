@@ -11,13 +11,27 @@
  */
 import type { QuestionnaireAnswers } from "./scoring/questionnaireWeights";
 import type { IntroValues } from "../components/IntroStep";
+import type { RecommendOutput } from "./scoring/recommend";
 
 const STORAGE_KEY = "cardhoondo_questionnaire_v1";
+
+/** The answer the server gave for a set of answers, so refreshing or coming
+ * back to /results shows it again instead of submitting a second time. */
+export interface StoredResult {
+  key: string;
+  at: number;
+  response_id: string;
+  result_id: string;
+  output: RecommendOutput;
+}
+
+const RESULT_TTL_MS = 60 * 60 * 1000;
 
 export interface QuestionnaireState {
   intro: IntroValues | null;
   answers: QuestionnaireAnswers;
   skipped: string[];
+  result?: StoredResult | null;
 }
 
 const EMPTY_STATE: QuestionnaireState = { intro: null, answers: {}, skipped: [] };
@@ -36,6 +50,7 @@ export function loadQuestionnaireState(): QuestionnaireState {
       intro: parsed.intro ?? null,
       answers: parsed.answers ?? {},
       skipped: Array.isArray(parsed.skipped) ? parsed.skipped : [],
+      result: parsed.result ?? null,
     };
   } catch {
     return EMPTY_STATE;
@@ -44,7 +59,11 @@ export function loadQuestionnaireState(): QuestionnaireState {
 
 function saveQuestionnaireState(state: QuestionnaireState) {
   if (!isBrowser()) return;
-  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage full or blocked: progress just isn't kept across a refresh.
+  }
 }
 
 export function saveIntro(intro: IntroValues) {
@@ -61,6 +80,28 @@ export function saveAnswers(answers: QuestionnaireAnswers, skipped: string[]) {
     answers: { ...state.answers, ...answers },
     skipped: Array.from(new Set([...state.skipped, ...skipped])),
   });
+}
+
+/** Everything the shortlist depends on; any changed answer or detail gives a new key. */
+function submissionKey(state: QuestionnaireState): string {
+  const answers = Object.entries(state.answers)
+    .filter(([, v]) => v != null && !(Array.isArray(v) && v.length === 0))
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  return JSON.stringify([answers, state.intro]);
+}
+
+/** Call after the answers behind `output` are stored, so the key matches them. */
+export function saveResult(ids: { response_id: string; result_id: string }, output: RecommendOutput) {
+  const state = loadQuestionnaireState();
+  saveQuestionnaireState({ ...state, result: { ...ids, output, at: Date.now(), key: submissionKey(state) } });
+}
+
+/** The stored shortlist, if it is recent and nothing has been changed since. */
+export function loadResult(): StoredResult | null {
+  const state = loadQuestionnaireState();
+  const r = state.result;
+  if (!r?.output?.shortlist || Date.now() - r.at > RESULT_TTL_MS || r.key !== submissionKey(state)) return null;
+  return r;
 }
 
 export function clearQuestionnaireState() {

@@ -39,10 +39,20 @@ async function fetchAllRows<T>(
 // queries with a statement timeout (failed production builds, 22 Nov 2026).
 const SHARE_MS = 5 * 60 * 1000;
 let shared: { at: number; promise: Promise<RecommendationData> } | null = null;
+// The last load that worked, used when a later one fails: slightly old review
+// data gives the same shortlist, an error gives the visitor nothing.
+let lastGood: RecommendationData | null = null;
 
 export function fetchRecommendationData(): Promise<RecommendationData> {
   if (shared && Date.now() - shared.at < SHARE_MS) return shared.promise;
-  const promise = loadRecommendationData();
+  const promise = loadRecommendationData().then(
+    (data) => (lastGood = data),
+    (e) => {
+      if (!lastGood) throw e;
+      console.error("review data reload failed, using the previous load:", (e as Error)?.message);
+      return lastGood;
+    },
+  );
   shared = { at: Date.now(), promise };
   promise.catch(() => {
     if (shared?.promise === promise) shared = null;

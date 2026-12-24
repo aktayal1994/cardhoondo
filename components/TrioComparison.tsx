@@ -91,8 +91,8 @@ export default function TrioComparison({
       <article className="mx-auto max-w-3xl px-6 py-12">
         <div className="page-band">
           <Breadcrumbs trail={[{ name: "Comparisons", href: "/compare" }, { name: title }]} />
-          <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Three-way comparison</p>
-          <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">
+          <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">Three-way comparison</p>
+          <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
             {title}: what owners and experts say
           </h1>
           <p className="mt-3 text-sm text-ink-faint">
@@ -116,7 +116,7 @@ export default function TrioComparison({
         <div className="mt-8 overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[560px] text-left text-sm">
             <caption className="sr-only">{title} key facts</caption>
-            <thead className="bg-paper-raised text-xs uppercase tracking-wide text-ink-faint">
+            <thead className="bg-wash text-sm text-ink-soft">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
                   <span className="sr-only">Fact</span>
@@ -167,7 +167,7 @@ export default function TrioComparison({
           <div className="mt-4 overflow-x-auto rounded-2xl border border-border">
             <table className="w-full min-w-[560px] text-left text-sm">
               <caption className="sr-only">{title} verdicts by area</caption>
-              <thead className="bg-paper-raised text-xs uppercase tracking-wide text-ink-faint">
+              <thead className="bg-wash text-sm text-ink-soft">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Area</th>
                   {models.map((m) => (
@@ -312,11 +312,11 @@ function gearboxesOf(c: CarPageData): string {
   return Array.from(new Set(c.powertrains.map((p) => p.transmission).filter((t): t is string => !!t).map(capitalize))).join(", ");
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-12">
-      <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
-      <div className="mt-3 leading-relaxed text-ink-soft [&_p]:mb-3">{children}</div>
+    <section id={id} className="mt-14 scroll-mt-24">
+      <h2 className="font-display text-[26px] font-extrabold leading-[1.15] tracking-[-0.025em] text-balance text-ink sm:text-[32px]">{title}</h2>
+      <div className="mt-4 text-[17px] leading-relaxed text-ink-soft [&_p]:mb-3 [&_p]:max-w-[68ch]">{children}</div>
     </section>
   );
 }
@@ -324,7 +324,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function FactRow({ label, values }: { label: string; values: string[] }) {
   return (
     <tr>
-      <th scope="row" className="px-4 py-3 text-xs font-medium uppercase tracking-wide text-ink-faint">
+      <th scope="row" className="px-4 py-3 text-sm font-semibold text-ink-soft">
         {label}
       </th>
       {values.map((v, i) => (
@@ -338,9 +338,9 @@ function FactRow({ label, values }: { label: string; values: string[] }) {
 
 function CardLink({ href, title, sub }: { href: string; title: string; sub: string }) {
   return (
-    <Link href={href} className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50">
+    <Link href={href} className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700">
       <span className="font-display text-base font-bold text-ink">{title}</span>
-      <span className="mt-0.5 block text-xs text-ink-faint">{sub}</span>
+      <span className="mt-0.5 block text-sm text-ink-faint">{sub}</span>
     </Link>
   );
 }
@@ -353,7 +353,7 @@ function Verdict({ score }: { score: number }) {
       : tone === "negative"
         ? "bg-negative-bg text-negative"
         : "bg-neutral-verdict-bg text-neutral-verdict";
-  return <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{verdictPhrase(score)}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold ${cls}`}>{verdictPhrase(score)}</span>;
 }
 
 function NoData() {
@@ -362,11 +362,11 @@ function NoData() {
 
 function Quote({ quote, car }: { quote: CarQuote; car: string }) {
   return (
-    <blockquote className="mt-3 border-l-2 border-accent-rust/60 pl-4 text-ink-soft">
+    <blockquote className="mt-3 rounded-2xl bg-wash px-5 py-4 text-ink-soft">
       <p>
         <span className="font-semibold text-ink">{car}: </span>{quote.text}
       </p>
-      <footer className="mt-1 text-xs text-ink-faint">
+      <footer className="mt-1 text-sm text-ink-faint">
         {quote.sourceType === "ownership" ? "Owner review" : "Expert review"}
         {quote.sourceTitle ? (
           <>

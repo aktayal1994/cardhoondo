@@ -136,7 +136,7 @@ export default function AccountClient() {
     <Shell>
       <h1 className="font-display text-3xl font-bold text-ink">Your account</h1>
 
-      <section className="mt-8 rounded-[20px] border border-border bg-paper-raised p-5">
+      <section className="mt-8 rounded-2xl border border-border bg-paper-raised p-5">
         <h2 className="font-display text-lg font-semibold text-ink">Profile</h2>
         <dl className="mt-3 space-y-2 text-sm">
           {me.user?.name && (
@@ -171,7 +171,7 @@ export default function AccountClient() {
         )}
       </section>
 
-      <section className="mt-8 rounded-[20px] border border-border bg-paper-raised p-5">
+      <section className="mt-8 rounded-2xl border border-border bg-paper-raised p-5">
         <h2 className="font-display text-lg font-semibold text-ink">Your data</h2>
         <p className="mt-2 text-sm text-ink-soft">
           Read how we use your data in our{" "}
@@ -197,7 +197,7 @@ export default function AccountClient() {
         </button>
       </section>
 
-      <section className="mt-6 rounded-[20px] border border-negative/40 bg-negative-bg p-5">
+      <section className="mt-6 rounded-2xl border border-negative/40 bg-negative-bg p-5">
         <h2 className="font-display text-lg font-semibold text-negative">Delete account and data</h2>
         <p className="mt-2 text-sm text-ink-soft">This permanently deletes:</p>
         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-ink-soft">

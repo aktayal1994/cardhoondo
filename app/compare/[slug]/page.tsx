@@ -155,8 +155,8 @@ export default async function ComparisonPage({ params }: Params) {
         <div className="page-band">
         <Breadcrumbs trail={[{ name: "Comparisons", href: "/compare" }, { name: `${A} vs ${B}` }]} />
 
-        <p className="mt-6 font-display text-sm font-semibold uppercase tracking-wide text-accent-rust-soft">Head to head</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">
+        <p className="mt-6 font-display text-sm font-semibold text-accent-rust-soft">Head to head</p>
+        <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
           {a.name} vs {secondName(a, b)}: what owners and experts say
         </h1>
         <p className="mt-3 text-sm text-ink-faint">
@@ -179,17 +179,17 @@ export default async function ComparisonPage({ params }: Params) {
         </p>
 
         <div className="mt-8 overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full min-w-[480px] text-left text-sm">
+          <table className="w-full sm:min-w-[480px] text-left text-sm">
             <caption className="sr-only">
               {a.name} and {b.name} key facts
             </caption>
-            <thead className="bg-paper-raised text-xs uppercase tracking-wide text-ink-faint">
+            <thead className="bg-wash text-sm text-ink-soft">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
+                <th scope="col" className="px-2.5 py-3 sm:px-4 font-semibold">
                   <span className="sr-only">Fact</span>
                 </th>
-                <th scope="col" className="px-4 py-3 font-semibold text-ink">{A}</th>
-                <th scope="col" className="px-4 py-3 font-semibold text-ink">{B}</th>
+                <th scope="col" className="px-2.5 py-3 sm:px-4 font-semibold text-ink">{A}</th>
+                <th scope="col" className="px-2.5 py-3 sm:px-4 font-semibold text-ink">{B}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-ink-soft">
@@ -224,15 +224,15 @@ export default async function ComparisonPage({ params }: Params) {
             won&rsquo;t guess.
           </p>
           <div className="mt-4 overflow-x-auto rounded-2xl border border-border">
-            <table className="w-full min-w-[480px] text-left text-sm">
+            <table className="w-full sm:min-w-[480px] text-left text-sm">
               <caption className="sr-only">
                 {A} and {B} verdicts by area
               </caption>
-              <thead className="bg-paper-raised text-xs uppercase tracking-wide text-ink-faint">
+              <thead className="bg-wash text-sm text-ink-soft">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Area</th>
-                  <th scope="col" className="px-4 py-3 font-semibold text-ink">{A}</th>
-                  <th scope="col" className="px-4 py-3 font-semibold text-ink">{B}</th>
+                  <th scope="col" className="px-2.5 py-3 sm:px-4 font-semibold">Area</th>
+                  <th scope="col" className="px-2.5 py-3 sm:px-4 font-semibold text-ink">{A}</th>
+                  <th scope="col" className="px-2.5 py-3 sm:px-4 font-semibold text-ink">{B}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -264,7 +264,7 @@ export default async function ComparisonPage({ params }: Params) {
             </Link>
             <Link
               href="/quotation"
-              className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50"
             >
               Check a dealer quote
             </Link>
@@ -277,10 +277,10 @@ export default async function ComparisonPage({ params }: Params) {
               <li key={c.carId}>
                 <Link
                   href={`/cars/${carIdToSlug(c.carId)}`}
-                  className="block rounded-2xl border border-border bg-paper-raised px-4 py-3 transition hover:border-accent-rust/50"
+                  className="block rounded-2xl bg-wash px-5 py-4 transition hover:bg-charcoal-700"
                 >
                   <span className="font-display text-base font-bold text-ink">{c.name} review</span>
-                  <span className="mt-0.5 block text-xs text-ink-faint">
+                  <span className="mt-0.5 block text-sm text-ink-faint">
                     {c.claimCount} statements from {c.sourceCount} reviews
                   </span>
                 </Link>
@@ -377,11 +377,11 @@ function gearboxesOf(c: CarPageData): string {
   return Array.from(new Set(c.powertrains.map((p) => p.transmission).filter((t): t is string => !!t).map(capitalize))).join(", ");
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-12">
-      <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
-      <div className="mt-3 leading-relaxed text-ink-soft [&_p]:mb-3">{children}</div>
+    <section id={id} className="mt-14 scroll-mt-24">
+      <h2 className="font-display text-[26px] font-extrabold leading-[1.15] tracking-[-0.025em] text-balance text-ink sm:text-[32px]">{title}</h2>
+      <div className="mt-4 text-[17px] leading-relaxed text-ink-soft [&_p]:mb-3 [&_p]:max-w-[68ch]">{children}</div>
     </section>
   );
 }
@@ -389,11 +389,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function FactRow({ label, a, b }: { label: string; a: string; b: string }) {
   return (
     <tr>
-      <th scope="row" className="px-4 py-3 text-xs font-medium uppercase tracking-wide text-ink-faint">
+      <th scope="row" className="px-2.5 py-3 sm:px-4 text-sm font-semibold text-ink-soft">
         {label}
       </th>
-      <td className="px-4 py-3 text-ink">{a}</td>
-      <td className="px-4 py-3 text-ink">{b}</td>
+      <td className="px-2.5 py-3 sm:px-4 text-ink">{a}</td>
+      <td className="px-2.5 py-3 sm:px-4 text-ink">{b}</td>
     </tr>
   );
 }
@@ -406,7 +406,7 @@ function Verdict({ score }: { score: number }) {
       : tone === "negative"
         ? "bg-negative-bg text-negative"
         : "bg-neutral-verdict-bg text-neutral-verdict";
-  return <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{verdictPhrase(score)}</span>;
+  return <span className={`inline-block rounded-xl px-2.5 py-1 sm:whitespace-nowrap sm:rounded-full text-[13px] font-semibold ${cls}`}>{verdictPhrase(score)}</span>;
 }
 
 function NoData() {
@@ -441,11 +441,11 @@ function AheadBlock({
 
 function Quote({ quote, car }: { quote: CarQuote; car: string }) {
   return (
-    <blockquote className="mt-3 border-l-2 border-accent-rust/60 pl-4 text-ink-soft">
+    <blockquote className="mt-3 rounded-2xl bg-wash px-5 py-4 text-ink-soft">
       <p>
         <span className="font-semibold text-ink">{car}: </span>{quote.text}
       </p>
-      <footer className="mt-1 text-xs text-ink-faint">
+      <footer className="mt-1 text-sm text-ink-faint">
         {quote.sourceType === "ownership" ? "Owner review" : "Expert review"}
         {quote.sourceTitle ? (
           <>

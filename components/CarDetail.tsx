@@ -6,7 +6,8 @@ import Link from "next/link";
 import { ArrowLeft, IndianRupee } from "lucide-react";
 import type { ScoreResult, ScoreBreakdownItem } from "../lib/scoring/types";
 import { verdictPhrase, confidenceSentence } from "../lib/verdict";
-import { formatOnRoad, humanize } from "../lib/format";
+import { formatOnRoad } from "../lib/format";
+import { facetLabel, themeLabel } from "../lib/cars/labels";
 import FeedbackPrompt from "./FeedbackPrompt";
 
 interface CarDetailData {
@@ -63,7 +64,7 @@ export default function CarDetail({ recommendationResultId, carId, fallbackLabel
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <button
         onClick={onBack}
         className="flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
@@ -72,9 +73,9 @@ export default function CarDetail({ recommendationResultId, carId, fallbackLabel
         Back to shortlist
       </button>
 
-      <h1 className="mt-4 font-display text-2xl font-bold text-ink">{data ? `${data.brand} ${data.car_model}` : fallbackLabel}</h1>
+      <h1 className="mt-4 font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[44px]">{data ? `${data.brand} ${data.car_model}` : fallbackLabel}</h1>
       {data && (
-        <p className="text-sm text-ink-faint">
+        <p className="mt-2 text-ink-soft">
           {data.variant_id} · {formatOnRoad(data.price_on_road, data.price_city, data.price_basis)} ·{" "}
           <span className="font-mono">
             {data.score.facets_with_data} of {data.score.facets_with_data + data.score.facets_missing}
@@ -85,7 +86,7 @@ export default function CarDetail({ recommendationResultId, carId, fallbackLabel
       {data && (
         <Link
           href={`/quotation?car=${encodeURIComponent(data.car_id)}&variant=${encodeURIComponent(data.variant_id)}`}
-          className="mt-2 flex w-fit items-center gap-1 text-sm font-medium text-accent-rust-soft underline decoration-dotted underline-offset-4 hover:text-accent-rust"
+          className="mt-2 flex w-fit items-center gap-1 text-sm font-medium text-accent-rust-soft underline decoration-dotted underline-offset-4 hover:text-accent-rust-soft"
         >
           <IndianRupee className="h-3.5 w-3.5" strokeWidth={1.75} /> Got a dealer quote? See where you can save
         </Link>
@@ -114,7 +115,7 @@ export default function CarDetail({ recommendationResultId, carId, fallbackLabel
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: Math.min(i, 6) * 0.05, ease: [0.16, 1, 0.3, 1] }}
             >
-              <h2 className="font-display text-xs font-semibold uppercase tracking-wide text-ink-faint">{humanize(theme)}</h2>
+              <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink">{themeLabel(theme)}</h2>
               <div className="mt-3 space-y-4">
                 {items.map((item) => (
                   <FacetDetail key={item.facet} item={item} />
@@ -141,26 +142,24 @@ export default function CarDetail({ recommendationResultId, carId, fallbackLabel
 }
 
 function FacetDetail({ item }: { item: ScoreBreakdownItem }) {
-  const verdict = verdictPhrase(item.score);
-  const dotClass = item.score >= 0.2 ? "bg-positive" : item.score > -0.2 ? "bg-neutral-verdict" : "bg-negative";
+  const thin = item.claim_count < 3;
+  const verdict = thin ? "Early sign" : verdictPhrase(item.score);
+  const tone = item.score >= 0.2 ? "bg-positive-bg text-positive" : item.score > -0.2 ? "bg-neutral-verdict-bg text-neutral-verdict" : "bg-negative-bg text-negative";
 
   return (
-    <div className="rounded-xl border border-border bg-paper-raised p-4 shadow-card">
+    <div className="rounded-2xl border border-border bg-paper p-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-medium text-ink capitalize">{humanize(item.facet)}</p>
-        <span className="flex items-center gap-1.5 text-sm text-ink-soft">
-          <span className={`h-2 w-2 rounded-full ${dotClass}`} />
-          {verdict}
-        </span>
+        <p className="text-lg font-bold text-ink">{facetLabel(item.facet)}</p>
+        <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${tone}`}>{verdict}</span>
       </div>
-      <p className="mt-1 text-xs text-ink-faint">{confidenceSentence(item.claim_count)}</p>
+      <p className="mt-1 text-sm text-ink-faint">{confidenceSentence(item.claim_count)}</p>
 
       {item.sample_evidence.length > 0 && (
         <ul className="mt-3 space-y-2">
           {item.sample_evidence.slice(0, 2).map((quote, i) => (
-            <li key={i} className="flex gap-2 text-sm text-ink-soft">
+            <li key={i} className="flex gap-2.5 leading-relaxed text-ink-soft">
               <span
-                className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                className={`mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full ${
                   quote.sentiment === "positive" ? "bg-positive" : quote.sentiment === "negative" ? "bg-negative" : "bg-neutral-verdict"
                 }`}
               />

@@ -7,7 +7,7 @@ import { ArrowRight, Check, Plus, Quote, Search, X } from "lucide-react";
 import QuestionCard from "./QuestionCard";
 import { QUESTIONS, type QuestionDef } from "../lib/questions";
 import type { QuestionnaireAnswers } from "../lib/scoring/questionnaireWeights";
-import { useCatalogOptions } from "../lib/useCatalogOptions";
+import { useCatalogLoad } from "../lib/useCatalogOptions";
 import { carDisplayName } from "../lib/cars/featured";
 import { fuelLabel } from "../lib/cars/format";
 import { formatOnRoad } from "../lib/format";
@@ -54,7 +54,7 @@ function lakh(n: number | null): string {
 export default function DecideFlow() {
   const router = useRouter();
   const params = useSearchParams();
-  const rows = useCatalogOptions();
+  const { rows, failed: catalogFailed, retry: retryCatalog } = useCatalogLoad();
 
   const cars: PickableCar[] = useMemo(() => {
     const byId = new Map<string, PickableCar>();
@@ -214,9 +214,9 @@ export default function DecideFlow() {
                 pincode: who.pincode,
                 phone_number: who.phone_number,
                 consent_notice_version: who.consent_notice_version,
-                utm: readUtm(),
               }
             : { entry }),
+          utm: readUtm(),
         }),
       });
       const json = await res.json();
@@ -235,6 +235,20 @@ export default function DecideFlow() {
     }
   }
 
+  if (!rows && catalogFailed) {
+    return (
+      <div className="mt-8" role="alert">
+        <p className="text-sm text-ink">We couldn&rsquo;t load the list of cars. Please check your connection.</p>
+        <button
+          type="button"
+          onClick={retryCatalog}
+          className="mt-3 rounded-lg bg-accent-rust px-5 py-2.5 text-sm font-semibold text-stage transition hover:brightness-105"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
   if (!rows) {
     return <p className="mt-8 text-sm text-ink-soft">Loading cars…</p>;
   }
@@ -281,7 +295,7 @@ export default function DecideFlow() {
                         </span>
                       </span>
                       {picked.includes(c.car_id) ? (
-                        <Check className="h-4 w-4 text-accent-rust" />
+                        <Check className="h-4 w-4 text-accent-rust-soft" />
                       ) : (
                         <Plus className="h-4 w-4 text-ink-faint" />
                       )}
@@ -293,7 +307,7 @@ export default function DecideFlow() {
 
           {picked.length === 0 && (
             <div className="mt-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Or start with a common one</p>
+              <p className="text-sm font-semibold text-ink-soft">Or start with a common one</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {QUICK_PAIRS.filter(([a, b]) => carById.has(a) && carById.has(b)).map(([a, b]) => (
                   <button
@@ -313,9 +327,9 @@ export default function DecideFlow() {
           )}
 
           {picked.length >= MANY_CARS && (
-            <p className="mt-6 rounded-[14px] bg-wash px-4 py-3 text-sm text-ink">
+            <p className="mt-6 rounded-2xl bg-wash px-4 py-3 text-sm text-ink">
               That&rsquo;s a long list.{" "}
-              <Link href="/questionnaire/core-requirements?start=zero" className="font-semibold text-accent-rust underline underline-offset-2">
+              <Link href="/questionnaire/core-requirements?start=zero" className="font-semibold text-accent-rust-soft underline underline-offset-2">
                 Find my car
               </Link>{" "}
               can narrow it down for you, or carry on here.
@@ -339,7 +353,7 @@ export default function DecideFlow() {
 
       {stage === "ask" && stageBeforeContact && (
         <section className="mt-2">
-          <button type="button" onClick={() => setStageBeforeContact(false)} className="mt-4 text-sm font-medium text-accent-rust underline underline-offset-2">
+          <button type="button" onClick={() => setStageBeforeContact(false)} className="mt-4 text-sm font-medium text-accent-rust-soft underline underline-offset-2">
             Back to the questions
           </button>
           {loading ? (
@@ -363,7 +377,7 @@ export default function DecideFlow() {
 
       {stage === "ask" && !stageBeforeContact && (
         <section className="mt-6">
-          <button type="button" onClick={() => setStage("pick")} className="text-sm font-medium text-accent-rust underline underline-offset-2">
+          <button type="button" onClick={() => setStage("pick")} className="text-sm font-medium text-accent-rust-soft underline underline-offset-2">
             Change cars
           </button>
           <div className="mt-6 space-y-10">
@@ -448,7 +462,7 @@ function PickedBar({
       {picked.map((id, i) => (
         <span key={id} className="flex items-center gap-2">
           {i > 0 && <span className="text-xs font-semibold text-ink-faint">vs</span>}
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-rust px-3.5 py-1.5 text-sm font-semibold text-stage">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-denim px-3.5 py-1.5 text-sm font-semibold text-white">
             {carById.get(id)?.model ?? id}
             {onRemove && (
               <button type="button" onClick={() => onRemove(id)} aria-label={`Remove ${carById.get(id)?.model ?? id}`} className="-mr-1 rounded-full p-0.5 hover:bg-white/20">
@@ -516,22 +530,22 @@ function ResultView({
   return (
     <section className="mt-6">
       {runnerUp && headlineMatchup ? (
-        <div className="rounded-[14px] bg-stage px-5 py-6 text-white sm:px-7">
-          <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Our verdict for you</p>
-          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+        <div className="rounded-2xl bg-stage px-5 py-7 text-white sm:px-8 sm:py-9">
+          <p className="text-[15px] font-bold text-accent-rust">Our verdict for you</p>
+          <h2 className="mt-2 font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance sm:text-[40px]">
             {STRENGTH_HEADLINE[headlineMatchup.strength](winner.model, runnerUp.model)}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-white/85">{STRENGTH_LINE[headlineMatchup.strength]}</p>
         </div>
       ) : winner ? (
-        <div className="rounded-[14px] bg-stage px-5 py-6 text-white sm:px-7">
-          <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Our verdict for you</p>
-          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+        <div className="rounded-2xl bg-stage px-5 py-7 text-white sm:px-8 sm:py-9">
+          <p className="text-[15px] font-bold text-accent-rust">Our verdict for you</p>
+          <h2 className="mt-2 font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance sm:text-[40px]">
             {pickedCount === 1 ? `Here's how the ${winner.model} fits you.` : `Only the ${winner.model} fits what you need.`}
           </h2>
         </div>
       ) : (
-        <div className="rounded-[14px] border border-border bg-paper-raised px-5 py-6">
+        <div className="rounded-2xl border border-border bg-paper-raised px-5 py-6">
           <h2 className="font-display text-xl font-bold text-ink">
             {pickedCount === 1 ? "That car doesn't fit what you told us." : "None of these fit what you told us."}
           </h2>
@@ -540,7 +554,7 @@ function ResultView({
       )}
 
       {verdict && cars.length >= 3 && (
-        <ol className="mt-6 divide-y divide-border rounded-[14px] border border-border bg-paper-raised">
+        <ol className="mt-6 divide-y divide-border rounded-2xl border border-border bg-paper-raised">
           {cars.map((c) => {
             const m = verdict.matchups[c.car_id];
             return (
@@ -557,7 +571,7 @@ function ResultView({
                     onClick={() => showMatchup(c.car_id)}
                     aria-pressed={otherId === c.car_id}
                     className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                      otherId === c.car_id ? "border-accent-rust bg-accent-rust text-stage" : "border-border text-accent-rust hover:border-accent-rust/50"
+                      otherId === c.car_id ? "border-accent-rust bg-accent-rust text-stage" : "border-border text-accent-rust-soft hover:border-accent-rust/50"
                     }`}
                   >
                     {otherId === c.car_id ? "Shown below" : `vs ${winner.model}`}
@@ -570,7 +584,7 @@ function ResultView({
       )}
 
       {not_fit.length > 0 && (
-        <div className="mt-4 rounded-[14px] border border-border bg-paper-raised p-4">
+        <div className="mt-4 rounded-2xl border border-border bg-paper-raised p-4">
           {not_fit.map((n) => (
             <div key={n.car_id} className="mt-3 first:mt-0">
               <p className="text-sm font-semibold text-ink">Why the {n.model} is out</p>
@@ -587,7 +601,7 @@ function ResultView({
       {matchup && other && (
         <div ref={matchupRef} className="scroll-mt-24">
           {cars.length >= 3 && (
-            <p className="mt-8 text-xs font-semibold uppercase tracking-wide text-ink-faint">
+            <p className="mt-8 text-sm font-semibold text-ink-soft">
               {winner.model} vs {other.model}
             </p>
           )}
@@ -624,7 +638,7 @@ function ResultView({
           {result.compare_links.map((l, i) => (
             <span key={l.slug}>
               {i > 0 && " · "}
-              <Link href={`/compare/${l.slug}`} className="font-medium text-accent-rust underline underline-offset-2">
+              <Link href={`/compare/${l.slug}`} className="font-medium text-accent-rust-soft underline underline-offset-2">
                 {l.a} vs {l.b}
               </Link>
             </span>
@@ -633,10 +647,10 @@ function ResultView({
       )}
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <button type="button" onClick={onEdit} className="rounded-lg border border-border bg-paper-raised px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50">
+        <button type="button" onClick={onEdit} className="rounded-xl border-2 border-border bg-paper px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50">
           Change my answers
         </button>
-        <button type="button" onClick={onRestart} className="rounded-lg border border-border bg-paper-raised px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50">
+        <button type="button" onClick={onRestart} className="rounded-xl border-2 border-border bg-paper px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent-rust/50">
           Compare other cars
         </button>
         <Link
@@ -674,11 +688,11 @@ function AreaList({
           const leadVerdict = leadIsWinner ? a.winner_verdict : a.other_verdict;
           const otherVerdict = leadIsWinner ? a.other_verdict : a.winner_verdict;
           return (
-            <li key={a.facet} className="rounded-[14px] border border-border bg-paper-raised p-4">
+            <li key={a.facet} className="rounded-2xl border border-border bg-paper-raised p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-ink">{a.label}</span>
                 {a.matters_to_you && (
-                  <span className="rounded bg-wash px-2 py-0.5 text-xs font-semibold text-accent-rust">Matters to you</span>
+                  <span className="rounded bg-wash px-2 py-0.5 text-xs font-semibold text-accent-rust-soft">Matters to you</span>
                 )}
               </div>
               <p className="mt-1 text-sm text-ink-soft">
@@ -700,8 +714,8 @@ function AreaList({
 
 function CarCard({ car, slug }: { car: DecideCar; slug?: string }) {
   return (
-    <div className="rounded-[14px] border border-border bg-paper-raised p-4 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">#{car.rank} for you</p>
+    <div className="rounded-2xl border border-border bg-paper-raised p-4 shadow-sm">
+      <p className="text-sm font-semibold text-ink-soft">#{car.rank} for you</p>
       <h3 className="mt-1 font-display text-lg font-bold text-ink">{car.name}</h3>
       <p className="mt-0.5 text-xs text-ink-faint">
         Best version for you: {car.variant_id} · {car.fuel}
@@ -711,7 +725,7 @@ function CarCard({ car, slug }: { car: DecideCar; slug?: string }) {
 
       {car.strengths.length > 0 && (
         <>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">Reviews praise</p>
+          <p className="mt-3 text-sm font-semibold text-ink-soft">Reviews praise</p>
           <ul className="mt-1 space-y-0.5 text-sm text-ink-soft">
             {car.strengths.map((s) => (
               <li key={s.facet}>
@@ -723,7 +737,7 @@ function CarCard({ car, slug }: { car: DecideCar; slug?: string }) {
       )}
       {car.weaknesses.length > 0 && (
         <>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">Reviews complain about</p>
+          <p className="mt-3 text-sm font-semibold text-ink-soft">Reviews complain about</p>
           <ul className="mt-1 space-y-0.5 text-sm text-ink-soft">
             {car.weaknesses.map((s) => (
               <li key={s.facet}>
@@ -741,7 +755,7 @@ function CarCard({ car, slug }: { car: DecideCar; slug?: string }) {
         </ul>
       )}
       {slug && (
-        <Link href={`/cars/${slug}`} className="mt-3 inline-block text-sm font-medium text-accent-rust underline underline-offset-2">
+        <Link href={`/cars/${slug}`} className="mt-3 inline-block text-sm font-medium text-accent-rust-soft underline underline-offset-2">
           Full {car.model} review
         </Link>
       )}
@@ -763,8 +777,8 @@ function SuggestionCard({
 }) {
   const lines = s.ahead.length > 0 ? s.ahead : null;
   return (
-    <div className="mt-8 rounded-[14px] border-2 border-accent-rust/40 bg-wash p-5 sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-accent-rust">One more worth a look, if you&rsquo;re open to it</p>
+    <div className="mt-8 rounded-2xl border-2 border-accent-rust/40 bg-wash p-5 sm:p-6">
+      <p className="text-xs font-semibold text-accent-rust-soft">One more worth a look, if you&rsquo;re open to it</p>
       <h3 className="mt-1 font-display text-xl font-bold text-ink">{s.name}</h3>
       <p className="mt-0.5 text-xs text-ink-faint">
         Best version for you: {s.variant_id} · {s.fuel}
@@ -781,7 +795,7 @@ function SuggestionCard({
             <li key={a.facet}>
               <span className="font-medium text-ink">{a.label}</span> · {s.model}: <span className="text-ink">{a.winner_verdict}</span> ·{" "}
               {s.beats_model}: {a.other_verdict}
-              {a.matters_to_you && <span className="ml-1.5 whitespace-nowrap rounded bg-paper-raised px-1.5 py-0.5 text-xs font-semibold text-accent-rust">Matters to you</span>}
+              {a.matters_to_you && <span className="ml-1.5 whitespace-nowrap rounded bg-paper-raised px-1.5 py-0.5 text-xs font-semibold text-accent-rust-soft">Matters to you</span>}
             </li>
           ))}
         </ul>
@@ -809,7 +823,7 @@ function SuggestionCard({
           <Link
             href={`/cars/${s.slug}`}
             onClick={() => trackEvent("decide_suggestion_review_opened", { car_id: s.car_id })}
-            className="text-sm font-medium text-accent-rust underline underline-offset-2"
+            className="text-sm font-medium text-accent-rust-soft underline underline-offset-2"
           >
             Read the full {s.model} review
           </Link>

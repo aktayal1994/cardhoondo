@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
     const cars = await fetchCarModels();
     return NextResponse.json({ cars });
   } catch (err: any) {
-    return NextResponse.json({ error: "Failed to load options", detail: err.message }, { status: 500 });
+    console.error("quotation options failed:", err.message);
+    return NextResponse.json({ error: "Failed to load options" }, { status: 500 });
   }
 }

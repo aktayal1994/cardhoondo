@@ -100,8 +100,8 @@ export default function FeedbackPrompt({ recommendationResultId, decideRunId, ca
       : "e.g. wanted more diesel options, didn't expect this brand...";
 
   return (
-    <div className="mt-6 rounded-[20px] border border-border bg-paper-raised p-5 shadow-card sm:p-6">
-      <p className="text-sm font-medium text-ink">{headline}</p>
+    <div className="mt-6 rounded-2xl bg-wash p-5 sm:p-6">
+      <p className="text-lg font-bold tracking-[-0.01em] text-ink">{headline}</p>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {REACTIONS.map((r) => {
@@ -115,7 +115,7 @@ export default function FeedbackPrompt({ recommendationResultId, decideRunId, ca
               disabled={reactionStatus === "sending" && !isSelected}
               className={`rounded-full border px-4 py-2.5 text-sm font-medium transition active:scale-95 ${
                 isSelected
-                  ? "border-accent-rust bg-accent-rust text-charcoal-950 shadow-glow-sm"
+                  ? "border-denim bg-denim text-white"
                   : "border-border bg-paper text-ink hover:border-accent-rust/50 hover:bg-charcoal-800/60"
               }`}
             >
@@ -153,7 +153,7 @@ export default function FeedbackPrompt({ recommendationResultId, decideRunId, ca
                 >
                   {commentStatus === "sending" ? "Sending…" : "Add note"}
                 </button>
-                {commentStatus === "error" && <p className="text-sm text-negative">Couldn&apos;t send — try again?</p>}
+                {commentStatus === "error" && <p className="text-sm text-negative">Couldn&apos;t send. Try again?</p>}
               </div>
             </>
           )}

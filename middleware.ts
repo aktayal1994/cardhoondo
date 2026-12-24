@@ -40,6 +40,8 @@ const GROUPS: Group[] = [
   { key: "decide", limit: 30, match: (p) => p === "/api/decide" },
   { key: "decide-feedback", limit: 20, match: (p) => p === "/api/decide/feedback" },
   { key: "car-detail", limit: 40, match: (p) => p === "/api/car-detail" },
+  // Live counts for the home page: three database counts per call, never cached.
+  { key: "stats", limit: 60, match: (p) => p === "/api/stats" },
   { key: "feedback", limit: 20, match: (p) => p === "/api/feedback" },
   { key: "share", limit: 20, match: (p) => p === "/api/share" },
   // Dealer-quote check: /api/quotation serves the car/variant dropdowns,
@@ -116,7 +118,9 @@ export const config = {
     "/api/writeup",
     "/api/car-detail",
     "/api/decide",
+    "/api/decide/feedback",
     "/api/feedback",
+    "/api/stats",
     "/api/share",
     "/api/quotation",
     "/api/quote-analysis",

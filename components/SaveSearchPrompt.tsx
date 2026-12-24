@@ -49,7 +49,7 @@ export default function SaveSearchPrompt({ claim }: { claim: PendingClaim | null
 
   return (
     <>
-      <div className="mt-6 rounded-[20px] border border-border bg-paper-raised p-4 sm:p-5">
+      <div className="mt-6 rounded-2xl border border-border bg-paper-raised p-4 sm:p-5">
         {phase === "saved" ? (
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-positive-bg text-positive">
@@ -74,7 +74,7 @@ export default function SaveSearchPrompt({ claim }: { claim: PendingClaim | null
               <div>
                 <p className="font-display text-base font-semibold text-ink">Keep this shortlist</p>
                 <p className="mt-0.5 text-sm text-ink-soft">
-                  “{title}” — save it to revisit or compare later. Optional, no spam.
+                  “{title}”. Save it to revisit or compare later. Optional, no spam.
                 </p>
               </div>
             </div>

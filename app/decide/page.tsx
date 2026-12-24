@@ -6,7 +6,7 @@ import { GuideFooter, GuideNav } from "../../components/GuideLayout";
 import { pageMetadata } from "../../lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Baleno or Swift? Creta or Seltos? Pick the Car That Suits You | CarDhoondo",
+  title: "Creta or Seltos? Pick the Car That Suits You | CarDhoondo",
   description:
     "Stuck between two or three cars? Answer a few questions about how you drive and see which one suits you, based on real owner and expert reviews.",
   path: "/decide",
@@ -26,7 +26,7 @@ export default async function DecidePage({ searchParams }: { searchParams: Promi
       <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="page-band">
           <Breadcrumbs trail={[{ name: "Decide between cars" }]} />
-          <h1 className="mt-4 font-display text-3xl font-bold text-balance text-ink sm:text-4xl">
+          <h1 className="mt-4 font-display text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-balance text-ink sm:text-[44px]">
             Stuck between two cars? See which one suits you.
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-ink-soft">

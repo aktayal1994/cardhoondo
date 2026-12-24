@@ -44,7 +44,6 @@ function pickTag(q: QuestionDef): string {
 }
 
 export default function QuestionCard({ question, value, answers, onChange, onConfirm, compact, limitToCars }: QuestionCardProps) {
-  const Icon = question.icon;
   const [reaction, setReaction] = useState<string | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
 
@@ -55,35 +54,34 @@ export default function QuestionCard({ question, value, answers, onChange, onCon
 
   return (
     <div className={compact ? "" : "animate-fade-up-blur"}>
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-charcoal-800/70">
-          <Icon className="h-4.5 w-4.5 text-accent-rust-soft" strokeWidth={1.75} />
-        </div>
-        <div className="min-w-0">
-          <h2 className={compact ? "font-display text-base font-semibold text-ink" : "font-display text-xl font-semibold text-ink"}>
-            {question.prompt}
-            {question.info && (
-              <button
-                type="button"
-                onClick={() => setInfoOpen((o) => !o)}
-                aria-expanded={infoOpen}
-                aria-label="What does this mean?"
-                className="ml-2 inline-flex h-6 w-6 translate-y-0.5 items-center justify-center rounded-full text-accent-rust transition hover:bg-charcoal-800"
-              >
-                <Info className="h-4.5 w-4.5" strokeWidth={2} />
-              </button>
-            )}
-          </h2>
-          <p className="mt-1 text-sm text-ink-soft">{question.explainer}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-wash px-2 py-0.5 text-xs font-semibold text-accent-rust">{pickTag(question)}</span>
-            {!question.required && <span className="text-xs text-ink-faint">Optional</span>}
-          </div>
-        </div>
-      </div>
+      <h2
+        className={
+          compact
+            ? "font-display text-xl font-bold leading-snug tracking-[-0.015em] text-ink"
+            : "font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-balance text-ink sm:text-[38px]"
+        }
+      >
+        {question.prompt}
+        {question.info && (
+          <button
+            type="button"
+            onClick={() => setInfoOpen((o) => !o)}
+            aria-expanded={infoOpen}
+            aria-label="What does this mean?"
+            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full align-middle text-accent-rust-soft transition hover:bg-wash"
+          >
+            <Info className="h-5 w-5" strokeWidth={2} />
+          </button>
+        )}
+      </h2>
+      <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-soft">{question.explainer}</p>
+      <p className="mt-2 text-sm font-semibold text-accent-rust-soft">
+        {pickTag(question)}
+        {!question.required && <span className="font-normal text-ink-faint"> (optional)</span>}
+      </p>
 
       {infoOpen && question.info && (
-        <div className="animate-fade-up relative mt-3 ml-12 rounded-[14px] border border-border bg-wash p-4 pr-10 text-sm leading-relaxed text-ink">
+        <div className="animate-fade-up relative mt-3 rounded-2xl border border-border bg-wash p-4 pr-10 text-sm leading-relaxed text-ink">
           <button
             type="button"
             onClick={() => setInfoOpen(false)}
@@ -114,7 +112,7 @@ export default function QuestionCard({ question, value, answers, onChange, onCon
       )}
 
       {reaction && (
-        <p key={reaction} className="animate-fade-up mt-3 ml-12 flex items-center gap-1.5 text-sm text-ink-soft">
+        <p key={reaction} className="animate-fade-up mt-3 flex items-center gap-1.5 text-sm text-ink-soft">
           <span className="h-1 w-1 rounded-full bg-accent-rust" />
           {reaction}
         </p>
@@ -247,14 +245,14 @@ function ChoiceList({
         onClick={() => pick(option.value)}
         aria-pressed={isSelected}
         aria-disabled={locked}
-        className={`flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-left text-sm font-medium transition active:scale-95 ${
+        className={`flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-base font-semibold transition active:scale-[0.98] ${
           shaking ? "animate-shake" : ""
         } ${
           isSelected
-            ? "border-accent-rust bg-accent-rust text-charcoal-950 shadow-glow-sm"
+            ? "border-denim bg-denim text-white"
             : locked
               ? "cursor-not-allowed border-border bg-charcoal-900 text-ink-faint opacity-50"
-              : "border-border bg-paper-raised text-ink hover:border-accent-rust/50 hover:bg-charcoal-800/60"
+              : "border-border bg-paper-raised text-ink hover:border-denim"
         }`}
       >
         <SelectMark kind={isSingle ? "radio" : "check"} on={isSelected} />
@@ -266,7 +264,7 @@ function ChoiceList({
         <span>
           <span className="block">{label}</span>
           {option.sublabel && (
-            <span className={`block text-xs font-normal ${isSelected ? "text-charcoal-950/85" : "text-ink-soft"}`}>
+            <span className={`block text-sm font-normal ${isSelected ? "text-white/80" : "text-ink-soft"}`}>
               {option.sublabel}
             </span>
           )}
@@ -299,7 +297,7 @@ function ChoiceList({
             shaking ? "animate-shake" : ""
           } ${
             isSelected
-              ? "border-2 border-accent-rust bg-accent-rust/10 text-ink"
+              ? "border-2 border-denim bg-wash text-ink"
               : locked
                 ? "cursor-not-allowed border-border bg-charcoal-900 text-ink-faint opacity-50"
                 : "border-border bg-paper-raised text-ink hover:border-accent-rust/50"
@@ -307,7 +305,7 @@ function ChoiceList({
         >
           {logo}
           <span className="flex-1">{option.label}</span>
-          {isSelected && <Check aria-hidden className="h-4 w-4 shrink-0 text-accent-rust" />}
+          {isSelected && <Check aria-hidden className="h-4 w-4 shrink-0 text-accent-rust-soft" />}
         </button>
       );
     }
@@ -317,7 +315,7 @@ function ChoiceList({
         type="button"
         onClick={() => pick(option.value)}
         aria-pressed={isSelected}
-        className={`flex w-full items-center gap-3 border-b border-border px-1 py-2.5 text-left text-sm font-medium text-ink transition last:border-b-0 hover:bg-charcoal-800/40 ${
+        className={`flex w-full items-center gap-3 border-b border-border px-1 py-3.5 text-left text-base font-medium text-ink transition last:border-b-0 hover:bg-charcoal-800/40 ${
           shaking ? "animate-shake" : ""
         }`}
       >
@@ -334,20 +332,20 @@ function ChoiceList({
   })();
 
   return (
-    <div className="ml-12">
+    <div className="">
       {question.brandMode === "love" ? (
-        <div className="mt-4 grid max-w-md grid-cols-2 gap-2">{visibleNormal.map(renderBrandOption)}</div>
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">{visibleNormal.map(renderBrandOption)}</div>
       ) : question.brandMode === "avoid" ? (
-        <div className="mt-3 max-w-md">{visibleNormal.map(renderBrandOption)}</div>
+        <div className="mt-5">{visibleNormal.map(renderBrandOption)}</div>
       ) : (
-        <div className="mt-4 flex flex-wrap gap-2">{visibleNormal.map(renderChip)}</div>
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-2">{visibleNormal.map(renderChip)}</div>
       )}
 
       {collapsible && (
         <button
           type="button"
           onClick={() => setShowAllBrands(true)}
-          className="mt-3 block text-sm font-medium text-accent-rust underline decoration-dotted underline-offset-4"
+          className="mt-3 block text-sm font-medium text-accent-rust-soft underline decoration-dotted underline-offset-4"
         >
           Show all brands
         </button>
@@ -355,17 +353,17 @@ function ChoiceList({
 
       {exclusiveOption && (
         <>
-          <div className="my-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">
+          <div className="my-3 flex items-center gap-3 text-sm font-semibold text-ink-faint">
             <span className="h-px flex-1 bg-border" />
             or
             <span className="h-px flex-1 bg-border" />
           </div>
-          <div className="flex flex-wrap gap-2">{renderChip(exclusiveOption)}</div>
+          <div className="grid gap-2.5 sm:grid-cols-2">{renderChip(exclusiveOption)}</div>
         </>
       )}
 
       {hint && (
-        <p role="status" className="animate-fade-up mt-3 text-sm font-medium text-accent-rust">
+        <p role="status" className="animate-fade-up mt-3 text-sm font-medium text-accent-rust-soft">
           {hint}
         </p>
       )}
@@ -379,7 +377,7 @@ function ChoiceList({
           type="button"
           onClick={() => onConfirm()}
           disabled={!isAnswerComplete(question, value)}
-          className="mt-4 block rounded-lg bg-accent-rust px-6 py-2.5 text-sm font-semibold text-charcoal-950 shadow-glow-sm transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+          className="mt-7 block rounded-lg bg-accent-rust w-full px-7 py-3.5 text-base font-bold sm:w-auto text-charcoal-950 shadow-glow-sm transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
         >
           {confirmLabel}
         </button>
@@ -395,22 +393,22 @@ function SelectMark({ kind, on, plain = false }: { kind: "check" | "radio"; on: 
     return (
       <span
         aria-hidden
-        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border-2 ${
-          on ? "border-charcoal-950" : "border-ink-faint"
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+          on ? "border-white" : "border-ink-faint"
         }`}
       >
-        {on && <span className="h-2 w-2 rounded-full bg-charcoal-950" />}
+        {on && <span className="h-2 w-2 rounded-full bg-white" />}
       </span>
     );
   }
   return (
     <span
       aria-hidden
-      className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-[5px] border-2 ${
-        on ? (plain ? "border-accent-rust bg-accent-rust" : "border-charcoal-950 bg-charcoal-950") : "border-ink-faint"
+      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border-2 ${
+        on ? (plain ? "border-denim bg-denim" : "border-white bg-white") : "border-ink-faint"
       }`}
     >
-      {on && <Check className={`h-3 w-3 ${plain ? "text-charcoal-950" : "text-accent-rust"}`} strokeWidth={3.5} />}
+      {on && <Check className={`h-3 w-3 ${plain ? "text-white" : "text-denim"}`} strokeWidth={3.5} />}
     </span>
   );
 }
@@ -480,8 +478,8 @@ function BudgetSlider({
   const pct = (i: number) => (i / last) * 100;
 
   return (
-    <div className="ml-12 mt-5 max-w-md">
-      <p className="font-display text-lg font-semibold text-ink">{formatBudgetRange(current)}, on-road</p>
+    <div className="mt-7 max-w-xl">
+      <p className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-[32px]">{formatBudgetRange(current)}, on-road</p>
 
       <div className="relative mt-4 h-9">
         <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-charcoal-700" />
@@ -539,7 +537,7 @@ function BudgetSlider({
         Any amount from ₹{BUDGET_SLIDER_MIN} to ₹{BUDGET_SLIDER_TOP} lakh.
       </p>
 
-      <p className="mt-3 min-h-5 text-sm text-ink-soft">
+      <p className="mt-3 min-h-6 font-semibold text-ink">
         {carCount == null
           ? " "
           : limitToCars
@@ -555,7 +553,7 @@ function BudgetSlider({
         <button
           type="button"
           onClick={() => onConfirm(current)}
-          className="mt-4 rounded-lg bg-accent-rust px-6 py-2.5 text-sm font-semibold text-charcoal-950 shadow-glow-sm transition hover:brightness-110 active:scale-95"
+          className="mt-7 rounded-lg bg-accent-rust w-full px-7 py-3.5 text-base font-bold sm:w-auto text-charcoal-950 shadow-glow-sm transition hover:brightness-110 active:scale-95"
         >
           Continue
         </button>
@@ -594,7 +592,7 @@ function BudgetBox({
   return (
     <label className={`flex flex-col gap-1 ${alignRight ? "items-end" : ""}`}>
       <span className="text-xs font-medium text-ink-soft">{label}</span>
-      <span className="flex items-center gap-1.5 rounded-lg border border-border bg-paper-raised px-2.5 py-1.5 focus-within:border-accent-rust">
+      <span className="flex items-center gap-1.5 rounded-xl border-2 border-border bg-paper px-3 py-2.5 focus-within:border-accent-rust">
         <span className="text-sm text-ink-soft">₹</span>
         <input
           type="text"
@@ -610,7 +608,7 @@ function BudgetBox({
           onKeyDown={(e) => {
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           }}
-          className="w-12 bg-transparent text-right text-sm font-semibold text-ink outline-none"
+          className="w-12 bg-transparent text-right text-base font-bold text-ink outline-none"
         />
         <span className="text-sm text-ink-soft">{suffix}</span>
       </span>

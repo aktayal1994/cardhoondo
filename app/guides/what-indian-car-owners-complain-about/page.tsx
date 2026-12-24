@@ -36,8 +36,8 @@ export const metadata: Metadata = pageMetadata({
 // Chart colours: the site's denim for owners (and single-series charts), a
 // validated orange for experts (dataviz validator: CVD dE 25.5, normal dE 34.4
 // on white; below 3:1 contrast, so every bar carries its value as text).
-const OWNER = "#27548a";
-const EXPERT = "#e07b39";
+const OWNER = "#1e4470";
+const EXPERT = "#27548a";
 
 export default function Page() {
   const biggestGap = study.themes[0];

@@ -35,7 +35,7 @@ export default function WhatMattersPage() {
           ...profileEntriesForSection("core_requirements", state.answers, state.skipped),
           ...profileEntriesForSection("everyday_driving", state.answers, state.skipped),
         ]}
-        transitionMessage="Just one more step — your name and number so we can show and follow up on your matches."
+        transitionMessage="Just one more step: your name and number so we can show and follow up on your matches."
         backHref="/questionnaire/everyday-driving"
         onSectionComplete={() => {
           trackEvent("questionnaire_step3_done");

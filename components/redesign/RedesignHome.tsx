@@ -47,7 +47,7 @@ interface SiteStats {
   videos: number;
 }
 
-const FALLBACK_STATS: SiteStats = { claims: 9400, cars: 81, videos: 565 };
+const FALLBACK_STATS: SiteStats = { claims: 11000, cars: 89, videos: 670 };
 
 function useLiveStats(): SiteStats {
   const [stats, setStats] = useState<SiteStats>(FALLBACK_STATS);
@@ -266,14 +266,13 @@ function Hero({ onStart }: { onStart: Start }) {
               Tell us how you drive. We match it against what real owners and expert reviewers have said, and give you 2
               or 3 cars with the reasons shown.
             </p>
-            {/* Phones: the button must be on the first screen, before the sample card. */}
-            <div className="mt-6 sm:hidden">
-              <button type="button" onClick={() => onStart("hero")} className="rd-btn rd-btn-white w-full">
+            {/* The button must be on the first screen: the start bar below the
+                photo sits under the fold on most laptops. (Phones get AppHome.) */}
+            <div className="mt-7">
+              <button type="button" onClick={() => onStart("hero")} className="rd-btn rd-btn-white px-8">
                 Find my car
                 <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2.25} />
               </button>
-              <p className="mt-2 text-center text-sm text-ink-soft">12 questions, about 3 minutes</p>
-              <DecideLink className="mt-4 justify-center" />
             </div>
             <p className="mt-6 flex items-center gap-2 text-[15px] font-medium">
               <Check className="h-[18px] w-[18px]" strokeWidth={2.5} />

@@ -19,7 +19,7 @@ export default function JourneyNextSteps({ current }: { current: JourneyStageId 
   const stages = stagesAfter(current);
   if (stages.length === 0) return null;
   return (
-    <section className="mt-10 rounded-[20px] border border-border bg-paper-raised/70 p-5 sm:p-6">
+    <section className="mt-10 rounded-2xl border border-border bg-paper-raised/70 p-5 sm:p-6">
       <h2 className="font-display text-lg font-semibold text-ink">What&apos;s next on your car journey</h2>
       <p className="mt-1 text-sm text-ink-soft">The same review data, there for you at every step until the keys are in your hand.</p>
       <ol className="mt-4 space-y-3">
@@ -31,7 +31,7 @@ export default function JourneyNextSteps({ current }: { current: JourneyStageId 
                   <tool.icon className="h-[18px] w-[18px] text-accent-rust-soft" strokeWidth={1.9} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{stage.label}</span>
+                  <span className="block text-sm font-medium text-ink-faint">{stage.label}</span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink">
                     {tool.title}
                     {!tool.href && <SoonBadge />}

@@ -132,7 +132,7 @@ export default function AuthSheet({
             </p>
 
             {personaTitle && (
-              <p className="mt-4 text-xs uppercase tracking-wide text-ink-faint">
+              <p className="mt-4 text-sm text-ink-faint">
                 Saving
                 <span className="mt-0.5 block font-display text-base normal-case tracking-normal text-ink">
                   {personaTitle}

@@ -28,7 +28,7 @@ export default function Page() {
     >
       <p>
         Ask five people whether to buy manual or automatic and you&rsquo;ll get five confident,
-        conflicting answers — because each of them is really describing their own commute, not
+        conflicting answers, because each of them is really describing their own commute, not
         giving you a general rule. The honest starting point is: how much of your driving happens
         in genuine stop-start traffic, versus open roads where you can actually get into a rhythm
         with a clutch?
@@ -36,8 +36,8 @@ export default function Page() {
 
       <h2>Why an automatic car wins in Indian city traffic</h2>
       <p>
-        In heavy, repeated stop-start traffic — the kind that defines daily commuting in Delhi
-        NCR, Mumbai, Bengaluru, or Pune — not having to work a clutch pedal every 20 seconds is a
+        In heavy, repeated stop-start traffic (the kind that defines daily commuting in Delhi
+        NCR, Mumbai, Bengaluru, or Pune), not having to work a clutch pedal every 20 seconds is a
         genuine, measurable reduction in driving fatigue, not just a comfort preference. If most
         of your weekly driving is this kind of commute, automatic is very likely worth the extra
         cost on its own.
@@ -45,7 +45,7 @@ export default function Page() {
 
       <h2>Where a manual car still wins: price, mileage and control</h2>
       <p>
-        Manual gearboxes remain cheaper to buy, cheaper to service, and mechanically simpler —
+        Manual gearboxes remain cheaper to buy, cheaper to service, and mechanically simpler, with
         fewer parts that can fail expensively. On the highway specifically, a well-driven manual
         can still out-mileage most automatics, since you control exactly when the engine shifts
         instead of letting the gearbox decide. If your driving leans highway-heavy, or budget is
@@ -60,38 +60,38 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>AMT</strong> — cheapest automatic option, but often has a noticeable head-nod on
+          <strong>AMT</strong>: cheapest automatic option, but often has a noticeable head-nod on
           gearshifts at low speed. Fine for occasional traffic, tiring if traffic is your daily
           reality.
         </li>
         <li>
-          <strong>CVT</strong> — smooth in city driving and has closed much of the old mileage gap
+          <strong>CVT</strong>: smooth in city driving and has closed much of the old mileage gap
           with manuals, though some drivers dislike the &ldquo;rubber-band&rdquo; engine-note
           feeling under hard acceleration.
         </li>
         <li>
-          <strong>Torque-converter automatic</strong> — generally the smoothest, most car-like
+          <strong>Torque-converter automatic</strong>: generally the smoothest, most car-like
           feel, at a real price premium.
         </li>
         <li>
-          <strong>DCT</strong> — quick, responsive shifts and often the most engaging to drive, but
+          <strong>DCT</strong>: quick, responsive shifts and often the most engaging to drive, but
           real ownership reports across multiple cars in this exact segment flag it as the
-          transmission most likely to feel hesitant or jerky at very low crawling speeds — worth a
+          transmission most likely to feel hesitant or jerky at very low crawling speeds. It is worth a
           slow-speed test specifically, not just a spirited test drive.
         </li>
       </ul>
 
       <h2>Manual or automatic: what to test before you decide</h2>
       <ul>
-        <li>Drive the exact variant at crawling speed in real traffic, not just open road — this is where AMT and DCT differ most from how they feel on a test track.</li>
+        <li>Drive the exact variant at crawling speed in real traffic, not just open road. This is where AMT and DCT differ most from how they feel on a test track.</li>
         <li>Ask an owner (not a dealer) how the specific transmission behaves after a few thousand kilometres, not on day one.</li>
         <li>Work out your honest highway-vs-city split before assuming automatic is worth the premium.</li>
       </ul>
 
       <p>
         Because this genuinely depends on your own commute, CarDhoondo asks about your actual
-        drive pattern first, then only surfaces evidence — real owner and expert reports, not
-        marketing copy — for the specific transmission in the specific car being recommended to
+        drive pattern first, then only surfaces evidence (real owner and expert reports, not
+        marketing copy) for the specific transmission in the specific car being recommended to
         you.
       </p>
     </GuideLayout>

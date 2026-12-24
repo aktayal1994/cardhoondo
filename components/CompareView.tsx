@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import type { RecommendOutput } from "../lib/scoring/recommend";
 import type { ScoreResult } from "../lib/scoring/types";
 import { confidenceLabel, verdictPhrase } from "../lib/verdict";
+import { facetLabel } from "../lib/cars/labels";
 import { formatOnRoad, humanize } from "../lib/format";
 
 interface CompareViewProps {
@@ -69,14 +70,14 @@ export default function CompareView({ recommendationResultId, recommendOutput, o
         <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
         Back to shortlist
       </button>
-      <h1 className="mt-4 font-display text-2xl font-bold text-ink">Compare</h1>
-      <p className="mt-1 text-sm text-ink-faint sm:hidden">Swipe sideways to compare →</p>
+      <h1 className="mt-4 font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[44px]">Compare your shortlist</h1>
+      <p className="mt-1 text-sm text-ink-faint sm:hidden">Swipe sideways to see every car</p>
 
       <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-paper-raised px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-faint">
+              <th className="sticky left-0 z-10 bg-paper-raised px-4 py-3 text-left text-sm font-semibold text-ink-faint">
                 Factor
               </th>
               {shortlist.map((c) => (
@@ -111,8 +112,8 @@ export default function CompareView({ recommendationResultId, recommendOutput, o
             {loaded &&
               rows.map((facet) => (
                 <tr key={facet} className="border-t border-border">
-                  <td className="sticky left-0 z-10 bg-paper-raised px-4 py-3 font-medium text-ink capitalize">
-                    {humanize(facet)}
+                  <td className="sticky left-0 z-10 bg-paper-raised px-4 py-3 font-semibold text-ink">
+                    {facetLabel(facet)}
                   </td>
                   {shortlist.map((c) => {
                     const item = scores[c.car_id]?.breakdown.find((b) => b.facet === facet);
@@ -125,7 +126,7 @@ export default function CompareView({ recommendationResultId, recommendOutput, o
                                 item.score >= 0.2 ? "bg-positive" : item.score > -0.2 ? "bg-neutral-verdict" : "bg-negative"
                               }`}
                             />
-                            {verdictPhrase(item.score)}
+                            {item.claim_count < 3 ? "Early sign, " + verdictPhrase(item.score).toLowerCase() : verdictPhrase(item.score)}
                           </span>
                         ) : (
                           <span className="text-ink-faint">No data</span>
@@ -146,8 +147,9 @@ export default function CompareView({ recommendationResultId, recommendOutput, o
 
       {cars_skipped_no_review_data.length > 0 && (
         <p className="mt-4 text-sm text-ink-faint">
-          {cars_skipped_no_review_data.length === 1 ? "The car above is" : "The cars above are"} shown honestly locked rather than
-          filled in with guesses — they matched your filters but don't have enough review data yet.
+          {cars_skipped_no_review_data.length === 1 ? "One car matches" : `${cars_skipped_no_review_data.length} cars match`} your
+          filters but come without enough review data yet, so we show &ldquo;No data&rdquo; rather than guess. &ldquo;Early
+          sign&rdquo; means only one or two reviews mention it.
         </p>
       )}
     </main>
