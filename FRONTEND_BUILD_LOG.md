@@ -797,3 +797,7 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 ## 24 Dec 2026: Reliability backfill for 15 cars
 - New owner long-term videos read for Innova Hycross, XUV 7XO, Brezza, BE6, Exter, Victoris, Scorpio Classic, Punch, Jimny, Seltos, XEV 9S, Wagon R, XEV 9e, Elevate and Verna (current generation only; service, breakdown and warranty remarks), so each now clears the reliability page bar.
 - Data imported to Supabase; 113 new paraphrases in paraphrases.json. Celerio is still short (few current-generation long-term owner videos).
+
+## 25 Dec 2026: Owner review refresh for 9 cars
+
+New owner remarks (data only, plus paraphrases.json) for Venue, Duster, Slavia, City, Compass (to clear the reliability page bar) and Scorpio N, Hyryder, Kushaq, Taigun (fresher 2026 owner reviews: service costs, mileage, E20, faults). Honda City: only 5th gen (2020+) owners used. Duster: new-generation owners are only 1 to 6 months in. All nine pass the reliability gate locally.
