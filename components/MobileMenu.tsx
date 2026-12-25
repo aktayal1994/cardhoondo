@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Car, HelpCircle, Menu, ReceiptIndianRupee, Scale, Search, ShieldCheck, X } from "lucide-react";
+import { BookOpen, Car, HelpCircle, Info, Menu, ReceiptIndianRupee, Scale, Search, ShieldCheck, X } from "lucide-react";
 import { JOURNEY } from "../lib/journey";
 
 const SOON = JOURNEY.flatMap((s) => s.tools).filter((t) => t.href === null);
@@ -20,6 +20,7 @@ const ITEMS = [
   { href: "/cars", icon: Car, title: "Car reviews", sub: "What owners and experts say, car by car" },
   { href: "/guides", icon: BookOpen, title: "Buying guides", sub: "Plain-language help for first-time buyers" },
   { href: "/#why-cardhoondo", icon: ShieldCheck, title: "Why CarDhoondo", sub: "No dealer commissions, no sponsored results" },
+  { href: "/about", icon: Info, title: "About us", sub: "Who runs CarDhoondo and how we choose cars" },
   { href: "/#faq", icon: HelpCircle, title: "FAQ", sub: "How recommendations work, data and privacy" },
 ];
 

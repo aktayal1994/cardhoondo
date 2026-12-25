@@ -17,7 +17,7 @@ const LINKS = [
   { href: "/decide", label: "Compare my cars" },
   { href: "/quotation", label: "Check my quote" },
   { href: "/guides", label: "Guides" },
-  { href: "/#about", label: "About" },
+  { href: "/about", label: "About" },
 ];
 
 export function Brandmark({ className = "text-ink" }: { className?: string }) {

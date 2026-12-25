@@ -191,9 +191,9 @@ function Nav({ onStart }: { onStart: Start }) {
           <Link href="/quotation" className="hover:text-ink">
             Check my quote
           </Link>
-          <a href="#about" className="hover:text-ink">
+          <Link href="/about" className="hover:text-ink">
             About
-          </a>
+          </Link>
         </nav>
         <div className="flex items-center gap-1 sm:gap-3">
           <AccountMenu />
@@ -953,7 +953,7 @@ function Footer() {
     {
       head: "CarDhoondo",
       links: [
-        { label: "About", href: "#about" },
+        { label: "About", href: "/about" },
         { label: "FAQ", href: "#faq" },
         { label: "Contact", href: "#contact" },
       ],

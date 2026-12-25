@@ -801,3 +801,10 @@ Venue and Venue N Line (and Carens/Clavis, Gurkha 3/5-door, Bolero Neo/Neo+, Hec
 ## 25 Dec 2026: Owner review refresh for 9 cars
 
 New owner remarks (data only, plus paraphrases.json) for Venue, Duster, Slavia, City, Compass (to clear the reliability page bar) and Scorpio N, Hyryder, Kushaq, Taigun (fresher 2026 owner reviews: service costs, mileage, E20, faults). Honda City: only 5th gen (2020+) owners used. Duster: new-generation owners are only 1 to 6 months in. All nine pass the reliability gate locally.
+
+## 25 Dec 2026: About page and brand identity for Google
+
+- New `/about` page (who runs the site, how cars are chosen, independence, contact). Static, no database reads. In the sitemap, top bar, phone menu and both footers (they used to jump to the home page's `#about` section, which still exists).
+- `lib/brand.ts` holds the Organization/WebSite/founder structured data: `alternateName` "Car Dhoondo" (the founder writes the brand as two words), founder, address, and `sameAs` with the Crunchbase profile. Add LinkedIn there once that page exists.
+- Guide bylines link to `/about`; the guide author in structured data points there too.
+- Founding date is given as 2026 only, because some guides were published on 23 Aug 2026.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "./Breadcrumbs";
 import SiteHeader from "./SiteHeader";
+import { FOUNDER_NAME, SITE_URL, founderJsonLd } from "../lib/brand";
 
 /**
  * Shared chrome for /guides/* content pages. Distinct from LandingScreen's
@@ -12,11 +13,9 @@ import SiteHeader from "./SiteHeader";
  * flow's first question step) here, not a client callback, and nav links
  * point back to homepage anchors via "/".
  */
-const SITE_URL = "https://cardhoondo.com";
-
 /** Every guide is written and maintained by the founder; the byline and the
  * Article structured data must say the same thing. */
-const AUTHOR_NAME = "Aakash Tayal";
+const AUTHOR_NAME = FOUNDER_NAME;
 
 function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-IN", {
@@ -57,7 +56,7 @@ export default function GuideLayout({
     image: `${SITE_URL}${heroImage ? heroImage.src : "/og-image.png"}`,
     datePublished,
     dateModified,
-    author: { "@type": "Person", name: AUTHOR_NAME },
+    author: founderJsonLd,
     publisher: {
       "@type": "Organization",
       name: "CarDhoondo",
@@ -87,7 +86,11 @@ export default function GuideLayout({
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">{dek}</p>
         <p className="mt-4 text-sm text-ink-faint">
-          By <span className="font-medium text-ink-soft">{AUTHOR_NAME}</span> · Published{" "}
+          By{" "}
+          <Link href="/about" className="font-medium text-ink-soft underline underline-offset-2">
+            {AUTHOR_NAME}
+          </Link>{" "}
+          · Published{" "}
           <time dateTime={datePublished}>{formatDate(datePublished)}</time>
           {dateModified !== datePublished && (
             <>
@@ -148,6 +151,9 @@ export function GuideFooter() {
         </div>
 
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-ink-soft">
+          <Link href="/about" className="transition hover:text-ink">
+            About
+          </Link>
           <Link href="/#faq" className="transition hover:text-ink">
             FAQ
           </Link>

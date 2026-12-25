@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import GAPageTracker from "../components/GAPageTracker";
 import CookieBanner from "../components/CookieBanner";
 import BottomTabBar from "../components/BottomTabBar";
+import { SITE_URL, organizationJsonLd, websiteJsonLd } from "../lib/brand";
 
 // Figtree (latin, variable), self-hosted: next/font/google started failing
 // Vercel builds in Oct 2026. One family for headings, body and numbers.
@@ -13,8 +14,6 @@ const bodyFont = localFont({
   display: "swap",
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
-
-const SITE_URL = "https://cardhoondo.com";
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -81,28 +80,7 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "CarDhoondo",
-    url: SITE_URL,
-    logo: `${SITE_URL}/cardhoondo-logo.png`,
-    description:
-      "AI-powered car recommendation platform for first and second-time car buyers in India. Honest, unbiased recommendations backed by real review evidence. No dealer commissions, no sponsored results.",
-    areaServed: {
-      "@type": "Country",
-      name: "India",
-    },
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "CarDhoondo",
-    url: SITE_URL,
-    description: "Honest, unbiased car recommendations for first and second-time buyers in India.",
-  },
-];
+const jsonLd = [organizationJsonLd, websiteJsonLd];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
